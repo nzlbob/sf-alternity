@@ -1,7 +1,3 @@
-2026/09/20-17:12:26.193 82fc Recovering log #343
-2026/09/20-17:12:26.405 82fc Delete type=0 #343
-2026/09/20-17:12:26.405 82fc Delete type=3 #342
-2026/09/20-17:13:48.392 7974 Level-0 table #347: started
-2026/09/20-17:13:48.392 7974 Level-0 table #347: 0 bytes OK
-2026/09/20-17:13:48.521 7974 Delete type=0 #345
-2026/09/20-17:13:48.798 7974 Manual compaction at level-0 from 'undefined' @ 72057594037927935 : 1 .. 'undefined' @ 0 : 0; will stop at (end)
+2026/12/06-11:27:44.174 6280 Recovering log #450
+2026/12/06-11:27:44.260 6280 Delete type=0 #450
+2026/12/06-11:27:44.261 6280 Delete type=3 #448

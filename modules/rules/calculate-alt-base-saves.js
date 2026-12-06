@@ -1,4 +1,4 @@
-const SAVE_SKILLS = Object.freeze({
+export const SAVE_SKILLS = Object.freeze({
     fort: "pro990",
     reflex: "acr",
     will: "pro991"

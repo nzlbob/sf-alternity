@@ -1,7 +1,28 @@
 export const MODULE_ID = "sf-alternity";
 
-
-
+export const STEP_DICE = {
+  "-10": "-3d20",
+  "-9": "-3d20",
+  "-8": "-3d20",
+  "-7": "-3d20",
+  "-6": "-2d20",
+  "-5": "-1d20",
+  "-4": "-1d12",
+  "-3": "-1d8",
+  "-2": "-1d6",
+  "-1": "-1d4",
+  "0": "0",
+  "1": "1d4",
+  "2": "1d6",
+  "3": "1d8",
+  "4": "1d12",
+  "5": "1d20",
+  "6": "1d20",
+  "7": "1d20",
+  "8": "1d20",
+  "9": "1d20",
+  "10": "1d20"
+};
 
 
 export const SETTING_KEYS = {
@@ -84,7 +105,7 @@ export const DEFAULT_SKILL_RANK_COSTS_BYSKILL = {
   "pro973": { "basecost": 2, "rankcost": 4 },
   "pro974": { "basecost": 2, "rankcost": 4 },
   "pro975": { "basecost": 2, "rankcost": 4 },
-  "pro976": { "basecost": 1, "rankcost": 2 },
+  //"pro976": { "basecost": 1, "rankcost": 2 },
   "pro977": { "basecost": 0, "rankcost": 5 },
   "pro978": { "basecost": 0, "rankcost": 5 },
   "pro990": { "basecost": 0, "rankcost": 4 },
@@ -134,88 +155,6 @@ Template
 }
  */
 
-export const NEW_ALTERNITY_globalAttackRollModifiers = [
-  {
-    "bonus": {
-      "_id": "bobs-id-random01",
-      "name": "2 Actions I",
-      "modifier": "2-2d4",
-      "type": "untyped",
-      "enabled": false,
-      "modifierType": "formula",
-      "subtab": "temporary",
-      "max": -6,
-      "notes": ""
-    }
-  },
-  {
-    "bonus": {
-      "_id": "bobs-id-random02",
-      "name": "2 Actions II",
-      "modifier": "4-4d4",
-      "type": "untyped",
-      "enabled": false,
-      "modifierType": "formula",
-      "subtab": "temporary",
-      "max": -12,
-      "notes": ""
-    }
-  }
-]
-
-export const ALTERNITY_SKILL_STEP_MODIFIER_DEFS = [
-  {
-    id: "SkillStepBonus1",
-    nameKey: "SFA.SkillRoll.StepBonus1",
-    modifier: "1d4-1",
-    enabled: false
-  },
-  {
-    id: "SkillStepBonus2",
-    nameKey: "SFA.SkillRoll.StepBonus2",
-    modifier: "1d6",
-    enabled: false
-  },
-  {
-    id: "SkillStepBonus3",
-    nameKey: "SFA.SkillRoll.StepBonus3",
-    modifier: "1d8",
-    enabled: false
-  },
-  {
-    id: "SkillStepBonus4",
-    nameKey: "SFA.SkillRoll.StepBonus4",
-    modifier: "1d12",
-    enabled: false
-  },
-  {
-    id: "SkillStepPenalty1",
-    nameKey: "SFA.SkillRoll.StepPenalty1",
-    modifier: "-1d4+1",
-    enabled: false
-  },
-  {
-    id: "SkillStepPenalty2",
-    nameKey: "SFA.SkillRoll.StepPenalty2",
-    modifier: "-1d6",
-    enabled: false
-  },
-  {
-    id: "SkillStepPenalty3",
-    nameKey: "SFA.SkillRoll.StepPenalty3",
-    modifier: "-1d8",
-    enabled: false
-  },
-  {
-    id: "SkillStepPenalty4",
-    nameKey: "SFA.SkillRoll.StepPenalty4",
-    modifier: "-1d12",
-    enabled: false
-  }
-];
-
-
-
 export const NEW_ALTERNITY_SKILLS = {
   pro960: {
     ...DEFAULT_NEW_SKILL_TEMPLATE,
@@ -259,12 +198,12 @@ export const NEW_ALTERNITY_SKILLS = {
     subname: "Sniper Weapons",
     id: "pro975"
   },
-  pro976: {
+ /* pro976: {
     ...DEFAULT_NEW_SKILL_TEMPLATE,
     ability: "str",
     subname: "Grenades",
     id: "pro976"
-  },
+  },*/
   pro977: {
     ...DEFAULT_NEW_SKILL_TEMPLATE,
     ability: "dex",
@@ -298,7 +237,7 @@ export const ALTERNITY_WEAPON_SKILL_VALUE_AFFECTED = {
   pro973: "longA",
   pro974: "heavy",
   pro975: "sniper",
-  pro976: "grenade",
+  ath: "grenade",
   pro977: "special",
   pro978: "solarian"
 };
@@ -314,70 +253,6 @@ export const ALTERNITY_STARSHIP_SIZE_MOD = {
   supercolossal: -9
 };
 
-export const ALTERNITY_STARSHIP_ATTACK_MODIFIER_DEFS = [
-  {
-    id: "LeadershipBonus",
-    nameKey: "Captain Leadership Bonus",
-    modifier: "1d4-1",
-    enabled: false
-  },
-  {
-    id: "RangeMedium",
-    nameKey: "Range: Medium",
-    modifier: "1-1d4",
-    enabled: false
-  },
-  {
-    id: "RangeLong",
-    nameKey: "Range: Weapons Long",
-    modifier: "0-1d6",
-    enabled: false
-  },
-    {
-    id: "RangeLong",
-    nameKey: "Range: Sensors Long",
-    modifier: "0-1d8",
-    enabled: false
-  },
-  {
-    id: "GenrealBonusp03",
-    nameKey: "General Bonus +3 Steps",
-    modifier: "1d8",
-    enabled: false
-  },
-  {
-    id: "GenrealBonusp02",
-    nameKey: "General Bonus +2 Steps",
-    modifier: "1d6",
-    enabled: false
-  },
-  {
-    id: "GenrealBonusp01",
-    nameKey: "General Bonus +1 Steps",
-    modifier: "1d4-1",
-    enabled: false
-  },
-  {
-    id: "GenrealBonusm01",
-    nameKey: "General Bonus -1 Steps",
-    modifier: "-1d4+1",
-    enabled: false
-  },
-  {
-    id: "GenrealBonusm02",
-    nameKey: "General Bonus -2 Steps ",
-    modifier: "-1d6",
-    enabled: false
-  },
-  {
-    id: "GenrealBonusm03",
-    nameKey: "General Bonus -3 Steps",
-    modifier: "-1d8",
-    enabled: false
-  },
-];
-
-
 export const ALTERNITY_CHARACTER_EXP_LEVELS =
   [
     0, 6, 13, 21, 30, 40, 51, 63, 76, 90, 105, 121, 138, 156, 175, 195, 216, 238, 261, 285, 310, 336, 363, 391, 420, 450, 481, 513, 546, 580, 615, 651, 688, 726, 765, 805, 846, 888, 931, 975, 1020, 1066, 1113, 1161, 1210, 1260, 1311, 1363, 1416, 1470, 1525, 1581, 1638,
@@ -389,6 +264,44 @@ export const ALTERNITY_STARSHIP_SYSTEM_STATUS = {
   "malfunctioning": "Malfunctioning",
   "destroyed": "Destroyed"
 };
+
+
+export const ALTERNITY_SKILLS = {
+  "acr": "SFRPG.SkillAcr",
+  "ath": "SFRPG.SkillAth",
+  "blu": "SFRPG.SkillBlu",
+  "com": "SFRPG.SkillCom",
+  "cul": "SFRPG.SkillCul",
+  "dip": "SFRPG.SkillDip",
+  "dis": "SFRPG.SkillDis",
+  "eng": "SFRPG.SkillEng",
+  "int": "SFRPG.SkillInt",
+  "lsc": "SFRPG.SkillLsc",
+  "med": "SFRPG.SkillMed",
+  "mys": "SFRPG.SkillMys",
+  "per": "SFRPG.SkillPer",
+  "pro": "SFRPG.SkillPro",
+  "phs": "SFRPG.SkillPhs",
+  "pil": "SFRPG.SkillPil",
+  "sen": "SFRPG.SkillSen",
+  "sle": "SFRPG.SkillSle",
+  "ste": "SFRPG.SkillSte",
+  "sur": "SFRPG.SkillSur",
+  "pro960": "SFA.Skills.pro960",
+  "pro990": "SFA.Skills.pro990",
+  "pro991": "SFA.Skills.pro991",
+  "pro970": "SFA.Skills.pro970",
+  "pro971": "SFA.Skills.pro971",
+  "pro972": "SFA.Skills.pro972",
+  "pro973": "SFA.Skills.pro973",
+  "pro974": "SFA.Skills.pro974",
+  "pro975": "SFA.Skills.pro975",
+ // "pro976": "SFA.Skills.pro976",
+  "pro977": "SFA.Skills.pro977",
+  "pro978": "SFA.Skills.pro978"
+};
+
+
 export const ALTERNITY_STARSHIP_WEAPON_CLASS = {
 
   "light": "Light",

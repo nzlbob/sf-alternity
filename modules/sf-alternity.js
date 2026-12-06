@@ -10,7 +10,7 @@ import {
   FLAG_KEYS,
   MODULE_ID,
   SETTING_KEYS,
-  NEW_ALTERNITY_globalAttackRollModifiers
+  ALTERNITY_SKILLS,
 } from "./alternity-constants.js";
 import {
   applyAlternityLongRestRecovery,
@@ -35,11 +35,15 @@ import { applyAlternityActorSheetOverlay, applyAlternityStarshipSheetOverlay } f
 import { registerAlternitySpellcasting } from "./alternity-spellcasting.js";
 import { applyAlternitySpellbookTabs } from "./alternity-spellbook-tabs.js";
 import {
-  registerAlternityItemAttackBonusStepPatch,
   registerAlternityStarshipAttackPatch,
   registerUseAlternityStarshipAction
 } from "./alternity-starship-attacks.js";
-import { registerAlternitySkillRollPatch } from "./alternity-skill-rolling.js";
+import { registerAlternityItemRollPatch, registerAlternitySkillRollPatch } from "./alternity-skill-rolling.js";
+import {
+  createAlternityGlobalAttackRollModifiers,
+  registerAlternityStepRollHook
+} from "./alternity-step-rolls.js";
+import { installAlternityInitiative } from "./alternity-initiative.js";
 import calculateStarshipCritThreshold, { alternityCalculateStarshipCritThreshold } from "./rules/calculate-alt-starship-ct.js";
 import calculateStarshipTargetLock, { alternityCalculateStarshipTargetLock } from "./rules/calculate-alt-starship-targetlock.js";
 import calculateStarshipArmorClass, { alternityCalculateStarshipArmorClass } from "./rules/calculate-alt-starship-ac.js";
@@ -187,8 +191,9 @@ Hooks.once("init", () => {
   registerAlternityActorSheets();
   registerAlternityItemSheets();
   registerAlternitySkillRollPatch();
+  registerAlternityItemRollPatch();
+  registerAlternityStepRollHook();
   registerAlternitySpellcasting();
-  registerAlternityItemAttackBonusStepPatch();
   registerAlternityStarshipAttackPatch();
   registerUseAlternityStarshipAction();
 
@@ -219,6 +224,26 @@ Hooks.once("init", () => {
   CONFIG.SFRPG.starshipManeuverabilityMap = foundry.utils.deepClone(ALTERNITY_STARSHIP_MANEUVERABILITY_MAP);
 
 
+  const base = "modules/sf-alternity/audio/doors";
+
+  CONFIG.Wall.doorSounds["scifi-door-sounds.airlock"] = {
+    label: "Sci-Fi: Airlock",
+    open: `${base}/space_door_02_open.ogg`,
+    close: `${base}/space_door_03_close.ogg`,
+    lock: `${base}/Scifi_lock_01.ogg`,
+    unlock: `${base}/Scifi_unlock_01.ogg`,
+    test: `${base}/space_door_02_open.ogg`
+  };
+  CONFIG.Wall.doorSounds["scifi-door-sounds.internal"] = {
+    label: "Sci-Fi: Internal Door",
+    open: `${base}/space_internal_door_01_open.ogg`,
+    close: `${base}/space_internal_door_01_close.ogg`,
+    lock: `${base}/Scifi_lock_01.ogg`,
+    unlock: `${base}/Scifi_unlock_01.ogg`,
+    test: `${base}/space_internal_door_01_open.ogg`
+
+  };
+
 
 
 });
@@ -227,6 +252,7 @@ Hooks.once("setup", () => {
   console.log("Alternity-SFRPG | setup");
   installStarshipCritThresholdPatch({ logMissing: false });
   installAlternitySkillCalculationPatches();
+  installAlternityInitiative();
 
 
   const originalrace = game.packs.get("sfrpg.races");
@@ -237,6 +263,12 @@ Hooks.once("setup", () => {
 
   CONFIG.SFRPG.CHARACTER_EXP_LEVELS = foundry.utils.deepClone(ALTERNITY_CHARACTER_EXP_LEVELS);
   CONFIG.SFRPG.starshipSystemStatus = foundry.utils.deepClone(ALTERNITY_STARSHIP_SYSTEM_STATUS);
+  CONFIG.SFRPG.skills = Object.fromEntries(
+    Object.entries(ALTERNITY_SKILLS).map(([skillId, label]) => [skillId, game.i18n.localize(label)])
+  );
+
+
+  
 
  // CONFIG.SFRPG.starshipManeuverabilityMap = foundry.utils.deepClone(ALTERNITY_STARSHIP_MANEUVERABILITY_MAP);
  //CONFIG.SFRPG.starshipWeaponClass = foundry.utils.deepClone(ALTERNITY_STARSHIP_WEAPON_CLASS);
@@ -257,7 +289,7 @@ Hooks.once("ready", async () => {
   CONFIG.SFRPG.starshipManeuverabilityMap = foundry.utils.deepClone(ALTERNITY_STARSHIP_MANEUVERABILITY_MAP);
 //  CONFIG.SFRPG.globalAttackRollModifiers = foundry.utils.deepClone(CONFIG.SFRPG.globalAttackRollModifiers ?? []);
 
-  CONFIG.SFRPG.globalAttackRollModifiers = foundry.utils.deepClone(NEW_ALTERNITY_globalAttackRollModifiers ?? []);
+  CONFIG.SFRPG.globalAttackRollModifiers = foundry.utils.deepClone(createAlternityGlobalAttackRollModifiers());
 
 
   installStarshipCritThresholdPatch();
@@ -335,6 +367,20 @@ Hooks.on("updateActor", (actor, update, options) => {
       //  await refreshActorExperience(actor);
       await refreshActorSpellPowerPools(actor);
     });
+
+const speed = foundry.utils.duplicate(actor.system.attributes.speed);
+const basespeed = Math.floor(((actor.system.abilities.dex.value + actor.system.abilities.str.value)*0.5+4)/2)*5;
+const runspeed = Math.floor(basespeed / 7) * 5; 
+const walkspeed = Math.floor(runspeed / 20 + 1) * 5; 
+
+speed.land.base = basespeed;
+speed.swimming.base  = walkspeed; // walk
+speed.flying.base = Math.floor(basespeed * 2);
+speed.burrowing.base = (Math.floor((walkspeed - 5) * 0.1) + 1) * 5; // Easy swim
+speed.climbing.base  = walkspeed; // walk
+
+actor.update({"system.attributes.speed": speed});
+
 });
 
 Hooks.on("createItem", (item, options) => {

@@ -1,71 +1,20 @@
 import {
-  ALTERNITY_SKILL_STEP_MODIFIER_DEFS,
-  ALTERNITY_STARSHIP_ATTACK_MODIFIER_DEFS,
   MODULE_ID,
-  SETTING_KEYS,
-  isAlternitySkillActor
+  SETTING_KEYS
 } from "./alternity-constants.js";
 
-export function registerAlternityItemAttackBonusStepPatch() {
-  const dice = game.sfrpg?.dice;
-  if (typeof dice?.d20Roll !== "function") {
-    console.warn("Alternity-SFRPG | Could not locate DiceSFRPG.d20Roll for item attack bonus patching.");
-    return;
-  }
-
-  if (dice.d20Roll?.[MODULE_ID]?.itemAttackBonusSteps) return;
-
-  const originalD20Roll = dice.d20Roll;
-  dice.d20Roll = function alternityItemAttackBonusStepRoll(options = {}) {
-    const transformedOptions = convertItemAttackBonusToStep(options);
-    return originalD20Roll.call(this, transformedOptions);
-  };
-
-  dice.d20Roll[MODULE_ID] = {
-    ...(originalD20Roll[MODULE_ID] ?? {}),
-    itemAttackBonusSteps: true,
-    originalD20Roll
-  };
-}
-
-function convertItemAttackBonusToStep(options) {
-  if (game.settings.get(MODULE_ID, SETTING_KEYS.enableOverlay) !== true) return options;
-
-  const item = options.rollContext?.allContexts?.item?.entity;
-  if (!item) return options;
-
-  const isVehicleAttack = item.type === "vehicleAttack";
-  const isStarshipAttack = item.type === "starshipWeapon";
-  if (!isVehicleAttack && !isStarshipAttack && !isAlternitySkillActor(item.actor)) return options;
-
-  const hasAttackBonusPart = options.parts?.includes("@item.attackBonus");
-  if (!hasAttackBonusPart && !isVehicleAttack) return options;
-
-  const definition = getAttackBonusStepDefinition(item.system.attackBonus);
-  if (!definition) return options;
-
-  const stepPart = {
-    score: definition.modifier,
-    explanation: game.i18n.localize(definition.nameKey)
-  };
-
-  return {
-    ...options,
-    parts: hasAttackBonusPart
-      ? options.parts.map((part) => part === "@item.attackBonus" ? stepPart : part)
-      : [...(options.parts ?? []), stepPart]
-  };
-}
-
-function getAttackBonusStepDefinition(attackBonus) {
-  const step = Number(attackBonus);
-  if (!Number.isInteger(step) || step === 0) return null;
-
-  const definitionId = step > 0
-    ? `SkillStepBonus${step}`
-    : `SkillStepPenalty${Math.abs(step)}`;
-  return ALTERNITY_SKILL_STEP_MODIFIER_DEFS.find((definition) => definition.id === definitionId) ?? null;
-}
+const STARSHIP_ATTACK_STEP_OPTIONS = [
+  { id: "LeadershipBonus", nameKey: "Captain Leadership Bonus", step: 1 },
+  { id: "RangeMedium", nameKey: "Range: Medium", step: -1 },
+  { id: "RangeWeaponsLong", nameKey: "Range: Weapons Long", step: -2 },
+  { id: "RangeSensorsLong", nameKey: "Range: Sensors Long", step: -3 },
+  { id: "GenrealBonusp03", nameKey: "General Bonus +3 Steps", step: 3 },
+  { id: "GenrealBonusp02", nameKey: "General Bonus +2 Steps", step: 2 },
+  { id: "GenrealBonusp01", nameKey: "General Bonus +1 Steps", step: 1 },
+  { id: "GenrealBonusm01", nameKey: "General Bonus -1 Steps", step: -1 },
+  { id: "GenrealBonusm02", nameKey: "General Bonus -2 Steps ", step: -2 },
+  { id: "GenrealBonusm03", nameKey: "General Bonus -3 Steps", step: -3 }
+];
 
 export function registerAlternityStarshipAttackPatch() {
   const itemPrototype = CONFIG.Item?.documentClass?.prototype;
@@ -252,7 +201,7 @@ function buildAlternityStarshipAttackParts(item) {
 
 function createAlternityStarshipAttackModifiers({ item, rollContext }) {
   return [
-    ...ALTERNITY_STARSHIP_ATTACK_MODIFIER_DEFS.map((definition) => createRolledModifier(definition)),
+    ...STARSHIP_ATTACK_STEP_OPTIONS.map((definition) => createRolledModifier(definition)),
     ...createAlternityComputerControlModifiers({ item, rollContext })
   ];
 }
@@ -262,8 +211,8 @@ function createRolledModifier(definition) {
     bonus: {
       _id: definition.id,
       name: game.i18n.localize(definition.nameKey),
-      modifier: definition.modifier,
-      enabled: definition.enabled === true
+      modifier: String(definition.step),
+      enabled: false
     }
   };
 }

@@ -69,6 +69,7 @@ https://github.com/nzlbob/sf-alternity/archive/refs/heads/main.zip
 
 - Character actors receive Alternity skill point and spell power flag data.
 - Skill point totals are recalculated when actors or embedded items change.
+- Hover over **Skill Points** to see the cost of each purchased skill and item, any flaw bonuses, and the remaining points.
 - FX and Psionics tabs are rendered onto the spellbook area for character sheets.
 - Alternity spellcasting intercepts SFRPG spell use for typed FX and Psionic spells.
 
@@ -76,6 +77,33 @@ https://github.com/nzlbob/sf-alternity/archive/refs/heads/main.zip
 
 - NPC2 actors receive the additional Alternity weapon skills.
 - The overlay can relabel the custom profession/weapon skills for display.
+- NPC2 skill points are charged only for ranks above the linked ability modifier. The first purchased rank adds the base cost, and each purchased rank adds the skill's per-rank cost. Unlisted skills use the generic Profession rate.
+- With Optional Rule 2C enabled, NPC2s pay the listed per-rank cost. With it disabled, the second purchased rank costs 1 extra point, the third costs 2 extra points, and so on.
+
+### Initiative
+
+- With the Alternity overlay enabled, non-starship initiative keeps its normal calculated bonus flat, including any Int/Dex correction. Existing initiative modifiers default to **Fixed bonus**.
+- To add steps, edit a modifier with **Affected Attribute: Initiative** and choose **Step modifier** under **Specific Affected Value**. Use a constant modifier for an always-on effect or a situational modifier to toggle it in the roll dialog. Steps stack separately from flat bonuses and are converted to one signed step die. The dialog's free-text bonus still uses normal SFRPG formula arithmetic.
+- A fixed `+2` and a `+1` step produce `1d20 + 2 + 1d4`. Starship initiative is unchanged.
+
+### Ability Checks
+
+- The calculated ability modifier (`abilities.xxx.mod`) is a fixed bonus. Constant Ability Score modifiers are already included in that value and remain fixed.
+- Modifiers with **Affected Attribute: Ability Check** or **Ability Checks** are steps. Constant modifiers apply automatically; situational modifiers remain selectable in the roll dialog. They are stacked using SFRPG's normal modifier rules before being converted to one signed step die.
+- For example, an ability modifier of `+2` and a `+1` Ability Check modifier produce `1d20 + 2 + 1d4`.
+
+### Saving Throws
+
+- Calls to an Alternity actor's Fortitude, Reflex, or Will save are redirected to the mapped skill check: **Stamina** (`pro990`), **Acrobatics** (`acr`), or **Resolve** (`pro991`), respectively.
+- Save-roll options are forwarded unchanged, including the event, DC, DC display, quick-roll setting, chat-message setting, and close callback.
+- If the requested save is not mapped or its mapped skill is unavailable, the module logs a warning and falls back to SFRPG's normal save roll.
+
+### Weapon Attacks
+
+- With the overlay enabled, mapped weapon types on characters and NPC2 actors add the full weapon skill modifier to the d20. This replaces the normal ability, base attack bonus, and proficiency terms.
+- Weapon accuracy (`Attack Bonus`), applicable attack modifiers, and situational bonuses entered in the roll dialog (such as range) combine into a signed step die. For example, a +5 weapon skill and +1 accuracy roll `1d20 + (5) + 1d4`.
+- Damage rolls keep SFRPG's normal formulas: `1d4 + 1` adds one flat damage, not another die.
+- Unmapped weapons and other attack types keep their SFRPG attack calculation or their existing dedicated roll handler.
 
 ### Race / Species Items
 

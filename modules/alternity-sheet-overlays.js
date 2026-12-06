@@ -11,10 +11,10 @@ export function applyAlternityActorSheetOverlay(app, html) {
   if (actor.type === "character") {
     const skillPointData = getActorSkillPointFlagData(actor);
     const xpData = getActorXpFlagData(actor);
-    replaceSkillRankSummary(root, skillPointData);
+    replaceSkillRankSummary(root, actor, skillPointData);
     replaceSkillRankColumnLabel(root);
     relabelSkillRankInputs(app, root, actor);
-   // replaceExperienceDisplay(app, root, actor, xpData);
+    // replaceExperienceDisplay(app, root, actor, xpData);
   }
 
   if (actor.type === "npc2") {
@@ -22,6 +22,7 @@ export function applyAlternityActorSheetOverlay(app, html) {
     injectNpc2SkillPointSummary(app, root, actor, skillPointData);
   }
 
+  replaceSpeedTooltip(root, actor);
   relabelProfessionSkills(root, actor);
 }
 
@@ -50,6 +51,11 @@ export function applyAlternityStarshipSheetOverlay(app, html) {
 
 function injectNpc2SkillPointSummary(app, root, actor, skillPointData) {
   const list = root.querySelector("ul.skills-list");
+  console.log("injectNpc2SkillPointSummary called with skillPointData:", skillPointData);
+
+
+
+
   if (!list) return;
 
   let row = list.querySelector("li.alternity-npc2-skill-points");
@@ -68,13 +74,7 @@ function injectNpc2SkillPointSummary(app, root, actor, skillPointData) {
       <i class="fas fa-sync-alt"></i>
     </a>
   `;
-  row.style.display = "flex";
-  row.style.alignItems = "center";
-  row.style.justifyContent = "space-between";
-  row.style.gap = "0.5rem";
-  row.style.flexWrap = "nowrap";
-  row.classList.toggle("red", skillPointData.used > skillPointData.available);
-  row.setAttribute("data-tooltip", `Alternity NPC2 Skill Points: ${skillPointData.used} used / ${skillPointData.available} available`);
+  styleSkillPointSummary(row, skillPointData, "Alternity NPC2 Skill Points", skillPointData.tooltip ?? []);
 
   bindNpc2SkillPointRecalcButton(app, actor, row);
 }
@@ -102,7 +102,7 @@ function bindNpc2SkillPointRecalcButton(app, actor, row) {
   button.dataset.alternityBound = "true";
 }
 
-function replaceSkillRankSummary(root, skillPointData) {
+function replaceSkillRankSummary(root, actor, skillPointData) {
   const summary = root.querySelector(".skills-list > h3.skill-ranks");
   if (!summary) return;
 
@@ -121,9 +121,34 @@ function replaceSkillRankSummary(root, skillPointData) {
     }
   }
 
-  label.textContent = `Skill Points (${skillPointData.used} / ${skillPointData.available}) `;
+  label.textContent = `Skill Points: ${skillPointData.used} / ${skillPointData.available}`;
+
+  const { breakdown } = skillPointData;
+  const tooltipLines = [
+    ...(breakdown?.skills ?? []).map(({ key, label, ranks, cost }) => {
+      const name = actor.system?.skills?.[key]?.subname?.trim() || label;
+      return `${name}: Ranks ${ranks}, Cost ${cost}`;
+    }),
+    ...(breakdown?.items ?? []).map(({ name, cost, isFlaw }) =>
+      `${name}: ${isFlaw ? `Bonus +${cost}` : `Cost ${cost}`}`),
+    `Total Used: ${skillPointData.used}`,
+    `Remaining: ${skillPointData.available - skillPointData.used}`
+  ];
+  styleSkillPointSummary(summary, skillPointData, "Alternity Skill Points", tooltipLines);
+}
+
+function styleSkillPointSummary(summary, skillPointData, title, tooltipLines) {
+  summary.style.display = "flex";
+  summary.style.alignItems = "center";
+  summary.style.justifyContent = "space-between";
+  summary.style.gap = "0.5rem";
+  summary.style.flexWrap = "nowrap";
   summary.classList.toggle("red", skillPointData.used > skillPointData.available);
-  summary.setAttribute("data-tooltip", `Alternity Skill Points: ${skillPointData.used} used / ${skillPointData.available} available`);
+  summary.dataset.tooltip = [
+    `<strong>${title}</strong>`,
+    `${skillPointData.used} used / ${skillPointData.available} available`,
+    ...tooltipLines.map(line => foundry.utils.escapeHTML(line))
+  ].join("<br>");
 }
 
 function replaceSkillRankColumnLabel(root) {
@@ -131,6 +156,52 @@ function replaceSkillRankColumnLabel(root) {
   if (rankHeader) {
     rankHeader.textContent = "Skill Points";
   }
+}
+
+function replaceSpeedTooltip(root, actor) {
+  const speedElement = root.querySelector("li.attribute.speed");
+  const speed = actor.system?.attributes?.speed;
+  if (!speedElement || !speed) return;
+
+  const landSpeed = Number(speed.land?.value ?? 0) || 0;
+
+  const runspeed = Math.floor(landSpeed / 7) * 5;
+  const walkSpeed = Math.floor(runspeed / 20 + 1) * 5;
+  const fastClimbSpeed = Math.floor(walkSpeed * 2);
+  const flyingSpeed = Number(speed.flying?.value ?? 0) || 0;
+  const swimmingSpeed = Number(speed.swimming?.value ?? 0) || 0;
+  const eswimmingSpeed = (Math.floor((walkSpeed - 5) * 0.1) + 1) * 5; // Easy swim
+  const speedUnit = game.i18n.localize("SFRPG.Units.Speed");
+  const tooltipLines = [
+    `<strong>${game.i18n.localize("SFRPG.Speed")}s</strong>`,
+    `${game.i18n.localize("SFA.Speed.Sprint")} (-3)  - ${formatAlternityNumber(landSpeed)} ${speedUnit} `,
+    `${game.i18n.localize("SFA.Speed.Run")} (-2)  - ${formatAlternityNumber(runspeed)} ${speedUnit} `,
+    `${game.i18n.localize("SFA.Speed.Walk")} (0) - ${formatAlternityNumber(walkSpeed)} ${speedUnit} `,
+    `${game.i18n.localize("SFA.Speed.Climbing")} (-1) - ${formatAlternityNumber(walkSpeed)} ${speedUnit} `,
+    `${game.i18n.localize("SFA.Speed.FastClimb")} (-3) - ${formatAlternityNumber(fastClimbSpeed)} ${speedUnit} `
+
+
+  ];
+
+  if (flyingSpeed > 0) {
+    const maneuverability = CONFIG.SFRPG.flightManeuverability?.[speed.flying?.maneuverability]
+      ?? speed.flying?.maneuverability
+      ?? "";
+    tooltipLines.push(
+          `${game.i18n.localize("SFA.Speed.Flying")} (-2) - ${formatAlternityNumber(flyingSpeed)} ${speedUnit} `,
+      `${game.i18n.localize("SFA.Speed.Glide")} (-1) - ${formatAlternityNumber(landSpeed)} ${speedUnit} `  
+    );
+  }
+
+  if (swimmingSpeed > 0) {
+    tooltipLines.push(
+      `${game.i18n.localize("SFA.Speed.Swimming")} (no action) - ${formatAlternityNumber(swimmingSpeed)} ${speedUnit} `,
+      `${game.i18n.localize("SFA.Speed.EasySwimming")} (-2) - ${formatAlternityNumber(eswimmingSpeed)} ${speedUnit} `
+    );
+  }
+
+  speedElement.setAttribute("data-tooltip-class", "wide-tooltip");
+  speedElement.setAttribute("data-tooltip", tooltipLines.join("<br>"));
 }
 
 function relabelSkillRankInputs(app, root, actor) {

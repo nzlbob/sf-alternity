@@ -1,6 +1,6 @@
 {
   "id": "sf-alternity",
-  "title": "Starfinder Alternity Overlay",
+  "title": "SF-Alternity Overlay",
   "description": "A module that adds an overlay to the Starfinder RPG system, allowing players to easily manage their Alternity crew and NPCs.",
   "authors": [
     {
@@ -8,7 +8,7 @@
       "flags": {}
     }
   ],
-  "version": "0.14.06",
+  "version": "0.14.08",
   "compatibility": {
     "minimum": "14",
     "verified": "14",

@@ -1,4 +1,4 @@
-const UNSKILLED_MODIFIER = "-1d4+1";
+const UNSKILLED_MODIFIER = "-1";
 
 function getClassSkills(fact) {
     const classSkills = (fact.classes ?? []).reduce((skills, cls) => {

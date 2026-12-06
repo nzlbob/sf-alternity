@@ -617,7 +617,7 @@ export function calculateActorSkillPointTotals(actor) {
     const ranks = Math.max(Number(skill?.ranks ?? 0) || 0, 0);
     if (ranks <= 0) continue;
 
-    const costData = getSkillRankCostData(skillKey);
+    const costData = getSkillRankCostData(normalizeSkillCostKey(skillKey));
     const isClassSkill = hasClassSkillDiscount(skill);
     const cost = calculateRankCost(ranks, {
       ...costData
@@ -779,8 +779,7 @@ export function calculateNpc2SkillPointTotals(actor) {
     const ranks = Math.max(Number(skill?.ranks ?? 0) || 0, 0);
     const abilityKey = String(skill?.ability ?? "").toLowerCase();
     const abilityMod = Number(actor.system?.abilities?.[abilityKey]?.mod ?? 0) || 0;
-    const abilityModA = skillKey.startsWith("pro97") ? 0 : abilityMod;
-    const actualRanks = Math.max(ranks - abilityModA, 0);
+    const actualRanks = Math.max(ranks - abilityMod, 0);
 
     if (actualRanks <= 0) {
       skillBreakdown.push({
@@ -798,7 +797,9 @@ export function calculateNpc2SkillPointTotals(actor) {
     }
 
     const costData = getSkillRankCostData(skillKey);
-    const cost = Math.max(costData.basecost + (costData.rankcost * actualRanks), 0);
+    const cost = calculateRankCost(actualRanks, costData, {
+      specialtySkillRule2C: settings.specialtySkillRule2C
+    });
 // console.log("NPC2 Skill:", skillKey, "Ranks:", ranks, "Ability:", abilityKey, "Ability Mod:", abilityMod, "Actual Ranks:", actualRanks, "Base Cost:", costData.basecost, "Rank Cost:", costData.rankcost, "Total Cost:", cost);
     skillBreakdown.push({
       key: skillKey,
@@ -987,8 +988,7 @@ function getPowerLabel(poolType) {
 }
 
 function getSkillRankCostData(skillKey) {
-  const normalizedSkillKey = normalizeSkillCostKey(skillKey);
-  const costData = DEFAULT_SKILL_RANK_COSTS_BYSKILL[normalizedSkillKey] ?? DEFAULT_SKILL_RANK_COSTS_BYSKILL.pro;
+  const costData = DEFAULT_SKILL_RANK_COSTS_BYSKILL[skillKey] ?? DEFAULT_SKILL_RANK_COSTS_BYSKILL.pro;
   return {
     basecost: Math.max(Number(costData?.basecost ?? 0) || 0, 0),
     rankcost: Math.max(Number(costData?.rankcost ?? 0) || 0, 0)

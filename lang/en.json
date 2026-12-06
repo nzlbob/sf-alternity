@@ -237,6 +237,10 @@
             }
         },
         "Combat": {
+            "Initiative": {
+                "Fixed": "Fixed bonus",
+                "Step": "Step modifier"
+            },
             "Starship": {
                 "Name": "Starship Combat",
                 "Phases": {
@@ -273,6 +277,40 @@
         }
     },
     "SFA": {
+        "Combat": {
+            "Initiative": {
+                "Step": "Action Check Step Bonus",
+                "Fixed": "Action Check Increase"
+            }
+           
+        },
+        "Speed": {
+            "Sprint": "Sprint",
+            "Run": "Run",
+            "Walk": "Walk",
+            "Flying": "Flying",
+            "Glide": "Glide",
+            "Swimming": "Swim",
+            "EasySwimming": "Easy Swim",
+            "Climbing": "Climb",
+            "FastClimb": "Fast Climb"
+        },
+        "Skills": {
+            "pro960": "Tactics",
+            "pro970": "Basic Melee",
+            "pro971": "Advanced Melee",
+            "pro972": "Small Arms",
+            "pro973": "Long Arms",
+            "pro974": "Heavy Weapons",
+            "pro975": "Sniper Weapons",
+   
+            "pro977": "Ranged Weapons",
+            "pro978": "Spell Weapons",
+            "pro990": "Stamina",
+            "pro991": "Resolve"
+        },
+
+
         "Skill": {
             "UnskilledModifier": "Unskilled",
             "UnskilledModifierTooltip": "Unskilled modifier: {modifier}"
@@ -342,7 +380,7 @@
             },
             "SpecialtySkillRule2C": {
                 "Name": "Optional Rule 2C: Flat Specialty Rank Cost",
-                "Hint": "When enabled, purchasing rank 2 or higher in a specialty (non-class) skill uses list price only; existing ranks do not increase the advancement cost."
+                "Hint": "When enabled, purchasing rank 2 or higher in a specialty (non-class) skill uses list price only; existing ranks do not increase the advancement cost. For NPC2 actors, this applies to purchased ranks above the linked ability modifier."
             },
             "ShortRestResolveFx": {
                 "Name": "Spend Resolve To Restore FX Power",

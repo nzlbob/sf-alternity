@@ -77,44 +77,7 @@ const DEFAULT_NEW_SKILL_TEMPLATE = {
   rollTooltip: []
 };
 
-export const DEFAULT_SKILL_RANK_COSTS_BYSKILL = {
-  "acr": { "basecost": 4, "rankcost": 3 },
-  "ath": { "basecost": 1, "rankcost": 2 },
-  "blu": { "basecost": 2, "rankcost": 3 },
-  "com": { "basecost": 3, "rankcost": 4 },
-  "cul": { "basecost": 3, "rankcost": 2 },
-  "dip": { "basecost": 1, "rankcost": 3 },
-  "dis": { "basecost": 2, "rankcost": 3 },
-  "eng": { "basecost": 3, "rankcost": 3 },
-  "int": { "basecost": 0, "rankcost": 3 },
-  "lsc": { "basecost": 4, "rankcost": 3 },
-  "med": { "basecost": 4, "rankcost": 3 },
-  "mys": { "basecost": 3, "rankcost": 2 },
-  "per": { "basecost": 1, "rankcost": 2 },
-  "phs": { "basecost": 2, "rankcost": 2 },
-  "pil": { "basecost": 1, "rankcost": 4 },
-  "sen": { "basecost": 0, "rankcost": 3 },
-  "sle": { "basecost": 0, "rankcost": 4 },
-  "ste": { "basecost": 3, "rankcost": 4 },
-  "sur": { "basecost": 2, "rankcost": 3 },
-  "pro": { "basecost": 1, "rankcost": 3 },
-  "pro960": { "basecost": 3, "rankcost": 3 },
-  "pro970": { "basecost": 2, "rankcost": 3 },
-  "pro971": { "basecost": 2, "rankcost": 4 },
-  "pro972": { "basecost": 2, "rankcost": 4 },
-  "pro973": { "basecost": 2, "rankcost": 4 },
-  "pro974": { "basecost": 2, "rankcost": 4 },
-  "pro975": { "basecost": 2, "rankcost": 4 },
-  //"pro976": { "basecost": 1, "rankcost": 2 },
-  "pro977": { "basecost": 0, "rankcost": 5 },
-  "pro978": { "basecost": 0, "rankcost": 5 },
-  "pro990": { "basecost": 0, "rankcost": 4 },
-  "pro991": { "basecost": 2, "rankcost": 3 },
 
-
-
-
-};
 /**
  * create new skills for alternity, with the following categories:
 Basic Melee
@@ -256,8 +219,36 @@ export const ALTERNITY_STARSHIP_SIZE_MOD = {
 export const ALTERNITY_CHARACTER_EXP_LEVELS =
   [
     0, 6, 13, 21, 30, 40, 51, 63, 76, 90, 105, 121, 138, 156, 175, 195, 216, 238, 261, 285, 310, 336, 363, 391, 420, 450, 481, 513, 546, 580, 615, 651, 688, 726, 765, 805, 846, 888, 931, 975, 1020, 1066, 1113, 1161, 1210, 1260, 1311, 1363, 1416, 1470, 1525, 1581, 1638,
+  ];
 
-  ]
+export const ALTERNITY_CR_EXP_LEVELS = [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+];
 export const ALTERNITY_STARSHIP_SYSTEM_STATUS = {
   "nominal": "Nominal",
   "glitching": "Glitching",
@@ -301,6 +292,78 @@ export const ALTERNITY_SKILLS = {
   "pro978": "SFA.Skills.pro978"
 };
 
+
+
+
+export const SF_ALTERNITY_SKILL_RULES_UUIDS =
+{
+    "acr": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.3QdtsfnVJsHEdrt0",
+    "ath": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.iLlBAZBfHJMZQRQx",
+    "blu": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.GcVVfpQ79HdcMqBt",
+    "com": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.IqOCYDKd9NgBwowp",
+    "cul": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.LeZmnFwnlB89ovBB",
+    "dip": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.1tzIBDaDAO4hmX5C",
+    "dis": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.aayAhTaRzitONs5U",
+    "eng": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.76u4HnGcAlySicb4",
+    "int": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.6fqgiVqlA7u9jS4i",
+    "lsc": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.tVUA3IPcOfyU1g19",
+    "med": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.d4fcGwOcrsuYrwGH",
+    "mys": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.HXcmgteT2OegqFrB",
+    "per": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.gZlg2ZKze0erNLmP",
+    "phs": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.w7NNLCayniMsh3ne",
+    "pil": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.2xZnjhTSiLu0uoXB",
+    "pro": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.bD4kmdFU7wwsenOf",
+    "sen": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.nBrYkGfNBJAHe0xJ",
+    "sle": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.qVEW9HjXQN0ok879",
+    "ste": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.5h3iePfJaeQMc3Qr",
+    "sur": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.UDTsEIldhXTn0VJA",
+    "pro960": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.mme6vrHf6R0JMC6V",
+    "pro990": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.5f3Fu5trOfJ5GsqD",
+    "pro991": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.dmMStMfFaaHvdnDD",
+    "pro970": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.gMFTOmpIt9cPYEBF",
+    "pro971": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.eQY4ZRVbUrTWwQpm",
+    "pro972": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.rR2yTp2nsnUWLchL",
+    "pro973": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.dgezxBLIOte4gkBX",
+    "pro974": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.kcP8hNTFiMHQ17Z7",
+    "pro975": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.RjLgcw3bWPkSvlDJ",
+    "pro977": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.TwHPAwIn6tPOYxlP",
+    "pro978": "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03.JournalEntryPage.QuW4RhnaqKJzAggh"
+};
+
+export const DEFAULT_SKILL_RANK_COSTS_BYSKILL = {
+  "acr": { "basecost": 4, "rankcost": 3 },
+  "ath": { "basecost": 1, "rankcost": 2 },
+  "blu": { "basecost": 2, "rankcost": 3 },
+  "com": { "basecost": 3, "rankcost": 4 },
+  "cul": { "basecost": 3, "rankcost": 2 },
+  "dip": { "basecost": 1, "rankcost": 3 },
+  "dis": { "basecost": 2, "rankcost": 3 },
+  "eng": { "basecost": 3, "rankcost": 3 },
+  "int": { "basecost": 0, "rankcost": 3 },
+  "lsc": { "basecost": 4, "rankcost": 3 },
+  "med": { "basecost": 4, "rankcost": 3 },
+  "mys": { "basecost": 3, "rankcost": 2 },
+  "per": { "basecost": 1, "rankcost": 2 },
+  "phs": { "basecost": 2, "rankcost": 2 },
+  "pil": { "basecost": 1, "rankcost": 4 },
+  "sen": { "basecost": 0, "rankcost": 3 },
+  "sle": { "basecost": 0, "rankcost": 4 },
+  "ste": { "basecost": 3, "rankcost": 4 },
+  "sur": { "basecost": 2, "rankcost": 3 },
+  "pro": { "basecost": 1, "rankcost": 3 },
+  "pro960": { "basecost": 3, "rankcost": 3 },
+  "pro970": { "basecost": 2, "rankcost": 3 },
+  "pro971": { "basecost": 2, "rankcost": 4 },
+  "pro972": { "basecost": 2, "rankcost": 4 },
+  "pro973": { "basecost": 2, "rankcost": 4 },
+  "pro974": { "basecost": 2, "rankcost": 4 },
+  "pro975": { "basecost": 2, "rankcost": 4 },
+  //"pro976": { "basecost": 1, "rankcost": 2 },
+  "pro977": { "basecost": 0, "rankcost": 5 },
+  "pro978": { "basecost": 0, "rankcost": 5 },
+  "pro990": { "basecost": 0, "rankcost": 4 },
+  "pro991": { "basecost": 2, "rankcost": 3 },
+};
 
 export const ALTERNITY_STARSHIP_WEAPON_CLASS = {
 

@@ -1,5 +1,6 @@
 import { FLAG_KEYS, MODULE_ID, getActorSkillPointFlagData, getActorXpFlagData } from "./alternity-constants.js";
 import { refreshActorExperience, refreshActorSkillPointTotals } from "./alternity-skill-points.js";
+import { getAlternityLandSpeeds } from "./alternity-movement.js";
 
 export function applyAlternityActorSheetOverlay(app, html) {
   const actor = app?.actor;
@@ -165,17 +166,15 @@ function replaceSpeedTooltip(root, actor) {
 
   const landSpeed = Number(speed.land?.value ?? 0) || 0;
 
-  const runspeed = Math.floor(landSpeed / 7) * 5;
-  const walkSpeed = Math.floor(runspeed / 20 + 1) * 5;
+  const { runSpeed, walkSpeed, easySwimSpeed } = getAlternityLandSpeeds(landSpeed);
   const fastClimbSpeed = Math.floor(walkSpeed * 2);
   const flyingSpeed = Number(speed.flying?.value ?? 0) || 0;
   const swimmingSpeed = Number(speed.swimming?.value ?? 0) || 0;
-  const eswimmingSpeed = (Math.floor((walkSpeed - 5) * 0.1) + 1) * 5; // Easy swim
   const speedUnit = game.i18n.localize("SFRPG.Units.Speed");
   const tooltipLines = [
     `<strong>${game.i18n.localize("SFRPG.Speed")}s</strong>`,
     `${game.i18n.localize("SFA.Speed.Sprint")} (-3)  - ${formatAlternityNumber(landSpeed)} ${speedUnit} `,
-    `${game.i18n.localize("SFA.Speed.Run")} (-2)  - ${formatAlternityNumber(runspeed)} ${speedUnit} `,
+    `${game.i18n.localize("SFA.Speed.Run")} (-2)  - ${formatAlternityNumber(runSpeed)} ${speedUnit} `,
     `${game.i18n.localize("SFA.Speed.Walk")} (0) - ${formatAlternityNumber(walkSpeed)} ${speedUnit} `,
     `${game.i18n.localize("SFA.Speed.Climbing")} (-1) - ${formatAlternityNumber(walkSpeed)} ${speedUnit} `,
     `${game.i18n.localize("SFA.Speed.FastClimb")} (-3) - ${formatAlternityNumber(fastClimbSpeed)} ${speedUnit} `
@@ -196,7 +195,7 @@ function replaceSpeedTooltip(root, actor) {
   if (swimmingSpeed > 0) {
     tooltipLines.push(
       `${game.i18n.localize("SFA.Speed.Swimming")} (no action) - ${formatAlternityNumber(swimmingSpeed)} ${speedUnit} `,
-      `${game.i18n.localize("SFA.Speed.EasySwimming")} (-2) - ${formatAlternityNumber(eswimmingSpeed)} ${speedUnit} `
+      `${game.i18n.localize("SFA.Speed.EasySwimming")} (-2) - ${formatAlternityNumber(easySwimSpeed)} ${speedUnit} `
     );
   }
 

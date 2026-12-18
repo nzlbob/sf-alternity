@@ -3,6 +3,7 @@
 import {
   ALTERNITY_STARSHIP_SIZE_MOD,
   ALTERNITY_CHARACTER_EXP_LEVELS,
+  ALTERNITY_CR_EXP_LEVELS,
   ALTERNITY_STARSHIP_MANEUVERABILITY_MAP,
   ALTERNITY_STARSHIP_SYSTEM_STATUS,
   ALTERNITY_STARSHIP_WEAPON_CLASS,
@@ -11,6 +12,7 @@ import {
   MODULE_ID,
   SETTING_KEYS,
   ALTERNITY_SKILLS,
+  SF_ALTERNITY_SKILL_RULES_UUIDS
 } from "./alternity-constants.js";
 import {
   applyAlternityLongRestRecovery,
@@ -44,6 +46,7 @@ import {
   registerAlternityStepRollHook
 } from "./alternity-step-rolls.js";
 import { installAlternityInitiative } from "./alternity-initiative.js";
+import { getAlternityLandSpeeds, registerAlternityTokenRuler } from "./alternity-movement.js";
 import calculateStarshipCritThreshold, { alternityCalculateStarshipCritThreshold } from "./rules/calculate-alt-starship-ct.js";
 import calculateStarshipTargetLock, { alternityCalculateStarshipTargetLock } from "./rules/calculate-alt-starship-targetlock.js";
 import calculateStarshipArmorClass, { alternityCalculateStarshipArmorClass } from "./rules/calculate-alt-starship-ac.js";
@@ -73,6 +76,7 @@ const CLASS_PROGRESSION_DEFAULTS = {
 
 const CORE_STARSHIP_ACTIONS_PACK = "sfrpg.starship-actions";
 const ALTERNITY_STARSHIP_ACTIONS_PACK = "sf-alternity.sfa_starship-actions";
+const SKILL_RULES_UUID = "Compendium.sf-alternity.sfa_implementation-journal.JournalEntry.GMkLZsN3a7YPvA03";
 
 Hooks.once("init", () => {
   console.log("Alternity-SFRPG | init");
@@ -250,6 +254,7 @@ Hooks.once("init", () => {
 
 Hooks.once("setup", () => {
   console.log("Alternity-SFRPG | setup");
+  registerAlternityTokenRuler(isAlternityEnabled);
   installStarshipCritThresholdPatch({ logMissing: false });
   installAlternitySkillCalculationPatches();
   installAlternityInitiative();
@@ -263,9 +268,9 @@ Hooks.once("setup", () => {
 
   CONFIG.SFRPG.CHARACTER_EXP_LEVELS = foundry.utils.deepClone(ALTERNITY_CHARACTER_EXP_LEVELS);
   CONFIG.SFRPG.starshipSystemStatus = foundry.utils.deepClone(ALTERNITY_STARSHIP_SYSTEM_STATUS);
-  CONFIG.SFRPG.skills = Object.fromEntries(
-    Object.entries(ALTERNITY_SKILLS).map(([skillId, label]) => [skillId, game.i18n.localize(label)])
-  );
+  CONFIG.SFRPG.CR_EXP_LEVELS = foundry.utils.deepClone(ALTERNITY_CR_EXP_LEVELS);
+  CONFIG.SFRPG.skillCompendium = foundry.utils.deepClone(SF_ALTERNITY_SKILL_RULES_UUIDS);
+  CONFIG.SFRPG.CRTable["3"].totalXP = 0
 
 
   
@@ -370,8 +375,7 @@ Hooks.on("updateActor", (actor, update, options) => {
 
 const speed = foundry.utils.duplicate(actor.system.attributes.speed);
 const basespeed = Math.floor(((actor.system.abilities.dex.value + actor.system.abilities.str.value)*0.5+4)/2)*5;
-const runspeed = Math.floor(basespeed / 7) * 5; 
-const walkspeed = Math.floor(runspeed / 20 + 1) * 5; 
+const { walkSpeed: walkspeed } = getAlternityLandSpeeds(basespeed);
 
 speed.land.base = basespeed;
 speed.swimming.base  = walkspeed; // walk

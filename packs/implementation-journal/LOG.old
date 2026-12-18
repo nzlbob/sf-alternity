@@ -1,7 +1,14 @@
-2026/12/09-20:31:47.732 37bc Recovering log #396
-2026/12/09-20:31:47.826 37bc Delete type=0 #396
-2026/12/09-20:31:47.826 37bc Delete type=3 #394
-2026/12/09-20:54:59.975 24ec Level-0 table #401: started
-2026/12/09-20:54:59.975 24ec Level-0 table #401: 0 bytes OK
-2026/12/09-20:55:00.018 24ec Delete type=0 #399
-2026/12/09-20:55:00.059 24ec Manual compaction at level-0 from '!journal!5PUJoNJ7HMj3wawn' @ 72057594037927935 : 1 .. '!journal.pages!zN6h2kXEMDivbIC3.d70OMv1cqZW6RFKu' @ 0 : 0; will stop at (end)
+2026/12/16-17:51:27.361 16e4 Recovering log #433
+2026/12/16-17:51:27.361 16e4 Level-0 table #435: started
+2026/12/16-17:51:27.473 16e4 Level-0 table #435: 5176 bytes OK
+2026/12/16-17:51:27.627 16e4 Delete type=0 #433
+2026/12/16-17:51:27.627 16e4 Delete type=3 #432
+2026/12/16-17:51:27.628 48ac Compacting 4@0 + 1@1 files
+2026/12/16-17:51:27.990 48ac Generated table #437@0: 79 keys, 237482 bytes
+2026/12/16-17:51:27.990 48ac Compacted 4@0 + 1@1 files => 237482 bytes
+2026/12/16-17:51:28.183 48ac compacted to: files[ 0 1 0 0 0 0 0 ]
+2026/12/16-17:51:28.184 48ac Delete type=2 #420
+2026/12/16-17:51:28.184 48ac Delete type=2 #424
+2026/12/16-17:51:28.186 48ac Delete type=2 #426
+2026/12/16-17:51:28.186 48ac Delete type=2 #428
+2026/12/16-17:51:28.186 48ac Delete type=2 #435

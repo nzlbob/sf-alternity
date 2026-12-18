@@ -1,6 +1,7 @@
 # Starfinder Alternity Overlay
 
 ![Foundry v14](https://img.shields.io/badge/foundry-v14-green)
+![AI](https://img.shields.io/badge/AI-assisted-blueviolet?style=for-the-badge)
 
 ## Overview
 
@@ -15,6 +16,8 @@ This repository targets Foundry VTT v14 and the SFRPG system. It does not modify
 - Alternity skill point tracking for character actors, including available, used, and remaining totals.
 - Configurable starting and per-level skill point formulas.
 - Intelligence-based starting point scaling.
+- Character sheet book icons for all configured Alternity skills currently open the same Alternity rules journal entry. Individual skill pages are not yet mapped.
+- With the overlay enabled, character and NPC2 token paths and grid highlights use the sheet's speed thresholds. Green indicates walk, glide or easy swim; yellow indicates run, fly or swim; orange indicates sprint. Red means the selected mode's maximum speed was exceeded. Other modes and actors without a fly or swim speed for the selected mode retain Starfinder colours.
 - Species-based maximum skill point adjustment on race/species items.
 - Alternity overlay on supported actor sheets that relabels skill ranks as skill points and replaces the XP display with Alternity XP tracking.
 - Additional weapon skills added to supported actors:

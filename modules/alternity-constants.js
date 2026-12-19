@@ -253,9 +253,24 @@ export const ALTERNITY_STARSHIP_SYSTEM_STATUS = {
   "nominal": "Nominal",
   "glitching": "Glitching",
   "malfunctioning": "Malfunctioning",
-  "destroyed": "Destroyed"
+  "wrecked": "Destroyed"
 };
 
+
+export const ALTERNITY_STARSHIP_CRITICAL_MODIFIERS = {
+  unpatched: {
+    mod: { nominal: 0, glitching: -2, malfunctioning: -4, wrecked: -6 },
+    modOther: { nominal: 0, glitching: 0, malfunctioning: -2, wrecked: -4 }
+  },
+  patched: {
+    mod: { nominal: 0, glitching: 0, malfunctioning: -2, wrecked: -4 },
+    modOther: { nominal: 0, glitching: 0, malfunctioning: 0, wrecked: -2 }
+  },
+  heldTogether: {
+    mod: { nominal: 0, glitching: 0, malfunctioning: 0, wrecked: -2 },
+    modOther: { nominal: 0, glitching: 0, malfunctioning: 0, wrecked: 0 }
+  }
+};
 
 export const ALTERNITY_SKILLS = {
   "acr": "SFRPG.SkillAcr",

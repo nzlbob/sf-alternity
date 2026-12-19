@@ -108,6 +108,16 @@ https://github.com/nzlbob/sf-alternity/archive/refs/heads/main.zip
 - Damage rolls keep SFRPG's normal formulas: `1d4 + 1` adds one flat damage, not another die.
 - Unmapped weapons and other attack types keep their SFRPG attack calculation or their existing dedicated roll handler.
 
+### Starship Weapon Attacks
+
+With the overlay enabled, gunners add Piloting ranks and modified Dexterity to `1d20`, without substituting BAB. ECM uses Computers and Intelligence; melee uses Engineering and Intelligence. NPC2 ranks and preset NPC crew skill totals already include their ability contribution.
+
+Other skill modifiers (including the unskilled penalty), weapon accuracy, weapons array damage, power core penalties and selected situational modifiers combine into one signed step die.
+
+### Starship Critical Damage
+
+`ALTERNITY_STARSHIP_CRITICAL_MODIFIERS` in [alternity-constants.js](modules/alternity-constants.js) controls each damaged system's `mod` and the power core's penalty to other systems (`modOther`). The tables default to SFRPG values. Robust repairs use the patched table, and turrets use the worst weapons array penalty.
+
 ### Race / Species Items
 
 - Race items can add or subtract available Alternity skill points through the species adjustment field.

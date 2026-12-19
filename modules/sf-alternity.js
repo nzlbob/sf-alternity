@@ -48,6 +48,7 @@ import {
 import { installAlternityInitiative } from "./alternity-initiative.js";
 import { getAlternityLandSpeeds, registerAlternityTokenRuler } from "./alternity-movement.js";
 import calculateStarshipCritThreshold, { alternityCalculateStarshipCritThreshold } from "./rules/calculate-alt-starship-ct.js";
+import { installStarshipCriticalStatusPatch } from "./rules/calculate-alt-starship-critical-status.js";
 import calculateStarshipTargetLock, { alternityCalculateStarshipTargetLock } from "./rules/calculate-alt-starship-targetlock.js";
 import calculateStarshipArmorClass, { alternityCalculateStarshipArmorClass } from "./rules/calculate-alt-starship-ac.js";
 import {
@@ -256,6 +257,7 @@ Hooks.once("setup", () => {
   console.log("Alternity-SFRPG | setup");
   registerAlternityTokenRuler(isAlternityEnabled);
   installStarshipCritThresholdPatch({ logMissing: false });
+  installStarshipCriticalStatusPatch({ logMissing: false });
   installAlternitySkillCalculationPatches();
   installAlternityInitiative();
 
@@ -298,6 +300,7 @@ Hooks.once("ready", async () => {
 
 
   installStarshipCritThresholdPatch();
+  installStarshipCriticalStatusPatch();
 
   await synchronizeStarshipActionsSource();
 

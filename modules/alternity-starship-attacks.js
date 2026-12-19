@@ -58,7 +58,6 @@ function hasRequiredStarshipActionRuntime() {
 }
 
 async function rollAlternityStarshipAttack(options = {}) {
-  const parts = buildAlternityStarshipAttackParts(this);
   const actorContextKey = getAlternityStarshipAttackRoleKey(this);
   const title = game.settings.get("sfrpg", "useCustomChatCards")
     ? game.i18n.format("SFRPG.Rolls.AttackRoll")
@@ -78,6 +77,7 @@ async function rollAlternityStarshipAttack(options = {}) {
 
   this.actor?.setupRollContexts(rollContext, ["gunner", "scienceOfficer", "chiefMate"]);
   ensureAlternityStarshipCrewContext(rollContext, this.actor, actorContextKey);
+  const parts = buildAlternityStarshipAttackParts(this, rollContext, actorContextKey);
 
   const attackBonus = Number.parseInt(this.system.attackBonus, 10);
   if (attackBonus) parts.push("@item.attackBonus");
@@ -171,32 +171,35 @@ function ensureAlternityStarshipCrewContext(rollContext, shipActor, roleKey) {
   rollContext.addContext(roleKey, crewActor, crewActor.system ?? crewActor.data);
 }
 
-function buildAlternityStarshipAttackParts(item) {
-  if (item.system.weaponType === "ecm") {
-    if (item.actor.system.crew.useNPCCrew) {
-      return ["@scienceOfficer.skills.com.mod"];
-    }
-    return isNpc2CrewActorForRole(item.actor, "scienceOfficer")
-      ? ["@scienceOfficer.skills.com.ranks"]
-      : ["@scienceOfficer.skills.com.ranks", "@scienceOfficer.abilities.int.mod"];
+function buildAlternityStarshipAttackParts(item, rollContext, role) {
+  const preset = item.actor.system.crew.useNPCCrew;
+  const skillId = role === "gunner" ? (preset ? "gun" : "pil") : role === "scienceOfficer" ? "com" : "eng";
+  const abilityId = role === "gunner" ? "dex" : "int";
+  const selector = rollContext.selectors.find((entry) => entry.target === role);
+
+  // SFRPG swaps the role context when the player changes crew in the dialog.
+  for (const key of [role, ...(selector?.options ?? [])]) {
+    const context = rollContext.allContexts[key];
+    const skill = context?.data.skills?.[skillId];
+    if (!skill) continue;
+
+    // Preset crew supply a total, and NPC2 ranks already include the ability.
+    const ability = isNpc2CrewContext(context) ? 0 : Number(context.data.abilities?.[abilityId]?.mod ?? 0);
+    const base = preset ? Number(skill.mod) : Number(skill.ranks ?? 0) + ability;
+    context.data = {
+      ...context.data,
+      alternityAttack: {
+        base,
+        steps: {
+          mod: Number(skill.mod) - base,
+          rolledMods: skill.rolledMods,
+          calculatedMods: skill.calculatedMods
+        }
+      }
+    };
   }
 
-  if (item.system.weaponType === "melee") {
-    if (item.actor.system.crew.useNPCCrew) {
-      return ["@chiefMate.skills.eng.mod"];
-    }
-    return isNpc2CrewActorForRole(item.actor, "chiefMate")
-      ? ["@chiefMate.skills.eng.ranks"]
-      : ["@chiefMate.skills.eng.ranks", "@chiefMate.abilities.int.mod"];
-  }
-
-  if (item.actor.system.crew.useNPCCrew) {
-    return ["@gunner.skills.gun.mod"];
-  }
-
-  return isNpc2CrewActorForRole(item.actor, "gunner")
-    ? ["max(@gunner.attributes.baseAttackBonus.value, @gunner.skills.pil.ranks)"]
-    : ["max(@gunner.attributes.baseAttackBonus.value, @gunner.skills.pil.ranks)", "@gunner.abilities.dex.mod"];
+  return [`(@${role}.alternityAttack.base)`, `@${role}.alternityAttack.steps.mod`];
 }
 
 function createAlternityStarshipAttackModifiers({ item, rollContext }) {
@@ -239,13 +242,6 @@ function isNpc2CrewContext(crewContext) {
 
   return false;
 }
-
-function isNpc2CrewActorForRole(shipActor, roleKey) {
-  const actors = shipActor?.crew?.[roleKey]?.actors;
-  if (!Array.isArray(actors) || actors.length === 0) return false;
-  return actors.some((actor) => actor?.type === "npc2");
-}
-
 
 export function registerUseAlternityStarshipAction() {
   const actorPrototype = CONFIG.Actor?.documentClass?.prototype;

@@ -1,3 +1,7 @@
-2026/12/16-17:51:28.204 2f68 Recovering log #505
-2026/12/16-17:51:28.423 2f68 Delete type=0 #505
-2026/12/16-17:51:28.423 2f68 Delete type=3 #504
+2026/12/19-11:02:55.730 5bb4 Recovering log #513
+2026/12/19-11:02:55.833 5bb4 Delete type=0 #513
+2026/12/19-11:02:55.834 5bb4 Delete type=3 #512
+2026/12/19-11:05:47.401 5b14 Level-0 table #517: started
+2026/12/19-11:05:47.401 5b14 Level-0 table #517: 0 bytes OK
+2026/12/19-11:05:47.442 5b14 Delete type=0 #515
+2026/12/19-11:05:47.595 5b14 Manual compaction at level-0 from 'undefined' @ 72057594037927935 : 1 .. 'undefined' @ 0 : 0; will stop at (end)

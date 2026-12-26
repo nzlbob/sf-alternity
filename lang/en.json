@@ -7,6 +7,31 @@
         }
     },
     "SFRPG": {
+        "ConditionsDodge_01": "Dodge I",
+        "ConditionsDodge_02": "Dodge II",
+        "ConditionsDodge_03": "Dodge III",
+        "ConditionsDodge_04": "Dodge Fail",
+        "ConditionsCover_01": "Cover Light",
+        "ConditionsCover_02": "Cover Medium",
+        "ConditionsCover_03": "Cover Heavy",
+        "ConditionsCowering": "Dodge II",
+        "ConditionsDazed": "Dodge II",
+        "ConditionsDazzled": "Dodge III",
+        "ConditionsDead": "Dead",
+        "ConditionsDeafened": "Dodge Fail",
+        "ConditionsFrightened": "Cover Light",
+        "ConditionsGrappled": "Cover Medium",
+        "ConditionsHelpless": "Cover Heavy",
+        "ConditionsShaken": "Pooping",
+        "ConditionsProne": "Prone",
+
+
+        
+        "ClassSkills": {
+            "title": "Racial and Int bonus (Broad) Skills",
+            "tooltip": "Select all skill you have taken as racial or intelligence bonuses for your character",
+            "weapontooltip": "Select all weapon properties that apply to your character (does nothing but shows on your character sheet"
+        },
         "SizeTiny": "Small",
         "SizeSmall": "Light",
         "SizeMedium": "Medium",
@@ -24,8 +49,37 @@
         "WeaponPropertiesAutomaticTooltip": "Autofire is a burst from an automatic weapon that is walked across its target instead of aimed. Up to three different targets within 6 meters of each other can be affected by autofire (the first target must be within 6 meters of the third target, with the second target falling somewhere between them). An autofire attack expends three bursts of ammunition from a weapon's clip. Autofire uses 9 rounds of ammunition.",
         "WeaponCategoriesSonic": "Stunning weapons",
         "ArchetypesAlternateClassFeatures": "FX and Psionic Features",
+        "EnergyArmorClass": "Range AC",
+        "EnergyArmorClassShort": "RAC",
+        "KineticArmorClass": "Melee AC",
+        "KineticArmorClassShort": "MAC",
         "FeatureCategory": {
             "ArchetypeFeature": "FX and Psionic Feature"
+        },
+        "HazardSheet": {
+            "Details": {
+                "Attributes": {
+                    "Vitals": {
+                        "Defenses": {
+                            "EAC": "RAC",
+                            "EACTooltip": "If the mechanical parts of your trap can be attacked, this value helps determine how easy it is to hit.",
+                            "KAC": "MAC",
+                            "KACTooltip": "If the mechanical parts of your trap can be attacked, this value helps determine how easy it is to hit."
+                        }
+                    }
+                }
+            }
+        },
+        "DroneSheet": {
+            "Chassis": {
+                "Details": {
+                    "Defense": {
+                        "EAC": "Base RAC",
+                        "Header": "Defense",
+                        "KAC": "Base MAC"
+                    }
+                }
+            }
         },
         "ActorSheet": {
             "Features": {
@@ -178,10 +232,31 @@
             "Action": {
                 "AbilityModifier": "Ability Modifier",
                 "ActionTarget": {
+                    "AC15": "AC 15",
+                    "AC5": "AC 5",
+                    "ChatMessage": " against {actionTarget}",
+                    "EAC": "RAC",
+                    "KAC": "MAC",
+                    "KAC8": "KAC +8",
+                    "None": "No target",
+                    "Other": "Other",
                     "StarshipAC": "KAC",
-                    "StarshipTL": "EAC"
+                    "StarshipTL": "EAC",
+                    "Tag": "Targets: {actionTarget}",
+                    "Title": "Action Target",
+                    "Tooltip": "If this action targets a specific property, you can configure that here."
                 },
                 "AttackRollBonus": "Attack Roll Step Bonus"
+            },
+            "Equipment": {
+                "Action": "Equipment Action",
+                "Category": "Armor Type",
+                "ContainerTooltip": "Armor typically can contain armor upgrades, or other items. Increase the storage capacity to allow adding content.",
+                "EAC": "Ranged Armor Class",
+                "KAC": "Melee Armor Class",
+                "PowerArmorDetails": "Power Armor Details",
+                "PowerArmorSpeeds": "Power Armor Speeds",
+                "SpeedAdjustment": "Speed Adjustment"
             },
             "Quadrants": {
                 "ArmorClass": "Kinetic Armor Class",
@@ -274,15 +349,87 @@
         "Rolls": {
             "Name": "Rolls",
             "Hint": "Settings related to dice rolls and roll mechanics."
+        },
+        "ConditionTooltips": {
+            "Asleep": "You take a -10 penalty to Perception checks to notice things.",
+            "Bleeding": "You take the listed damage at the beginning of your turn.",
+            "Blinded": "You're flat-footed, you take a -4 penalty to most Str- and Dex-based skill checks and opposed Perception checks, you automatically fail Perception checks based on sight, opponents have total concealment against you, and you must succeed at a DC 10 Acrobatics check to move faster than half speed or else fall prone.",
+            "Broken": "<strong>Weapon:</strong> attack and damage rolls take a -2 penalty and can't deal extra effects on a critical hit;<br> <strong>Armor:</strong> AC bonuses are halved and the armor check penalty is doubled;<br> <strong>Vehicle:</strong> -2 penalty to AC, collision DC, and Piloting modifier, and it halves its full speed and MPH;<br> <strong>Tool or tech that provides bonuses:</strong> bonuses are halved.",
+            "Burning": "You take the listed fire damage each round, and you must be extinguished to end the condition.",
+            "Confused": "You treat all creatures as enemies, and you must roll on the table to determine your actions.",
+            "Cowering": "SF-Alternity: <br>Dodge Modifier: +3 to A/C <br>Acrobatics DC15",
+            "Dazed": "SF-Alternity: <br>Dodge Modifier: +4 to A/C <br>Acrobatics DC25",
+            "Dazzled": "SF-Alternity: <br>Dodge Modifier: +5 to A/C<br>Acrobatics DC30",
+            "Dead": "Your soul leaves your body, you can't act in any way, and you can't benefit from normal or magical healing.",
+            "Deafened": "SF-Alternity: <br>Dodge Modifier: -4 to A/C<br>Acrobatics Critical Fail (1)",
+            "Dying": "A character or creature that has suffered any amount of mortal damage is considered to be dying.<br>Dying causes a -2 penalty to all actions or checks.<br>Dying creature loses 1 Resolve and 1d6 HP per hour .",
+            "Encumbered": "Speeds are reduced by 10 feet, maximum Dex bonus to AC is reduced to +2, and you take a -5 penalty to Str- and Dex-based checks.",
+            "Entangled": "You move at half speed; you cannot run or charge; and you take a -2 penalty to AC, attack rolls, Reflex saves, initiative checks, and Dex-based skill and ability checks.",
+            "Exhausted": "You move at half speed; you cannot run or charge; you take a -3 penalty to AC, attack rolls, melee damage rolls, Reflex saves, initiative checks, and Str- and Dex-based skill and ability checks; and you reduce your encumbered limit by 3 bulk.",
+            "Fascinated": "You must pay attention to the fascinating effect and take a -4 penalty to skill checks made as reactions.",
+            "Fatigued": "You cannot run or charge; you take a -1 penalty to AC, attack rolls, melee damage rolls, Reflex saves, initiative checks, and Str- and Dex-based skill and ability checks; and you reduce your encumbered limit by 1 bulk.",
+            "FlatFooted": "You take a -2 penalty to AC, and you cannot take reactions or make attacks of opportunity.",
+            "Frightened": "SF-Alternity: <br>Cover Modifier: +3 to A/C",
+            "Grappled": "SF-Alternity: <br>Cover Modifier: +4 to A/C",
+            "Helpless": "SF-Alternity: <br>Cover Modifier: +5 to A/C",
+            "Nauseated": "You're unable to attack, cast spells, or concentrate on spells, and the only action you can take is a single move action per turn.",
+            "OffKilter": "You can't take move actions except to right yourself, you take a -2 penalty to attacks, and you're flat-footed.",
+            "OffTarget": "You take a -2 penalty to attack rolls.",
+            "Overburdened": "Speeds are reduced to 5 feet; maximum Dex bonus to AC is reduced to +0; and you take a -5 penalty to Str- and Dex-based checks.",
+            "Panicked": "<ul><li>You drop all held items</li><li>You flee at top speed</li><li>You cannot take other actions</li><li>You take a -2 penalty to ability checks, saving throws, and skill checks</li><li>And you cower if cornered</li></ul>",
+            "Paralyzed": "Your Dex modifier is -5, and you cannot move but can take mental actions.",
+            "Pinned": "You cannot move, you're flat-footed, and you take penalties to the same attributes as for grappled but the penalty is -4.",
+            "Prone": "SF-Alternity: <br> You take a -2 Step penalty to attacks, a +4 bonus to Ranged AC and a -4 penalty to Melee AC.<br> Does not stack with Dodge or Cover.",
+            "Shaken": "You take a -2 penalty to ability checks, attack rolls, saving throws, and skill checks.",
+            "Sickened": "You take a -2 penalty to ability checks, attack rolls, weapon damage rolls, saving throws, and skill checks.",
+            "Stable": "You're no longer dying, but you are still unconscious.",
+            "Staggered": "You can take only a single move or standard action each round and can't take reactions, but you can take swift actions as normal.",
+            "Stunned": "You drop everything held, you can't take actions, and you're flat-footed.",
+            "Unconscious": "You're knocked out and helpless."
         }
     },
     "SFA": {
+        "Conditions": {
+            "DodgeOneTooltip": "Uses the SF-Alternity Dodge I effect in place of Cowering.",
+            "NativeFallback": "SF-Alternity could not load its {condition} condition. Using Starfinder's version.",
+            "CreationFailed": "SF-Alternity could not apply the {condition} condition."
+        },
+        "ActorActions": {
+            "Label": "Actions",
+            "Count": "Actions: {count}"
+        },
+        "ArmorProtection": {
+            "Header": "Alternity Armour Protection",
+            "Hint": "Terms beginning with + or - are additive. Unsigned terms compete and only the highest applies. Unsigned and + dice results have a minimum effective value of 0; the final mitigation also cannot be below 0.",
+            "Placeholder": "+2 or 1d6-3",
+            "InvalidFormula": "{armor} has an invalid {damageType} armour protection formula.",
+            "ChatFailure": "Armour protection was applied, but its chat message could not be created.",
+            "Roll": "{actor}: {armor} protection against {damageType}",
+            "RollWinner": "{actor}: {armor} protection against {damageType} (best roll)",
+            "SummaryTitle": "{actor}: {damageType} armour protection",
+            "Native": "Native DR/ER",
+            "BestTerm": "Best unsigned armour term",
+            "Additive": "Signed additive terms",
+            "ClampedRoll": "{armor} (rolled {raw}, effective {effective})",
+            "Fixed": "Fixed armour modifiers",
+            "Total": "Total mitigation",
+            "None": "None",
+            "DamageTypes": {
+                "bludgeoning": "Bludgeoning",
+                "piercing": "Piercing",
+                "slashing": "Slashing",
+                "acid": "Mass",
+                "cold": "Cold",
+                "electricity": "Electricity",
+                "fire": "Fire",
+                "sonic": "Stunning"
+            }
+        },
         "Combat": {
             "Initiative": {
                 "Step": "Action Check Step Bonus",
                 "Fixed": "Action Check Increase"
             }
-           
         },
         "Speed": {
             "Sprint": "Sprint",
@@ -303,14 +450,11 @@
             "pro973": "Long Arms",
             "pro974": "Heavy Weapons",
             "pro975": "Sniper Weapons",
-   
             "pro977": "Ranged Weapons",
             "pro978": "Spell Weapons",
             "pro990": "Stamina",
             "pro991": "Resolve"
         },
-
-
         "Skill": {
             "UnskilledModifier": "Unskilled",
             "UnskilledModifierTooltip": "Unskilled modifier: {modifier}"
@@ -334,9 +478,17 @@
             }
         },
         "Settings": {
+            "SheetDiagnostics": {
+                "Name": "Trace Character Sheet Updates",
+                "Hint": "Log character and NPC2 sheet renders, field focus and changes, and document update paths in this client's browser console. No field values are logged. Turn off after troubleshooting."
+            },
             "EnableOverlay": {
                 "Name": "Enable Alternity Overlay",
                 "Hint": "Activates Alternity-style skill point, achievement, and class overlays."
+            },
+            "ArmorDamageReduction": {
+                "Name": "Enable SF-A Armour DR",
+                "Hint": "Applies SF-A fixed and rolled armour damage reduction and energy resistance when damage is applied. Disable this to use only native SFRPG mitigation."
             },
             "AutoAddUnarmedStrike": {
                 "Name": "Auto Add Unarmed Attack",

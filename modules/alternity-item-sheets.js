@@ -1,4 +1,4 @@
-import { MODULE_ID } from "./alternity-constants.js";
+import { ALTERNITY_SKILLS, MODULE_ID } from "./alternity-constants.js";
 
 const ARCHETYPES_TEMPLATE = "modules/sf-alternity/templates/items/sfa-archetypes.hbs";
 const FEAT_TEMPLATE = "modules/sf-alternity/templates/items/sfa-feat.hbs";
@@ -58,6 +58,20 @@ export function registerAlternityItemSheets() {
   class AlternityClassSheet extends ItemSheetSFRPGClass {
     get template() {
       return CLASS_TEMPLATE;
+    }
+
+    async getData(options) {
+      const data = await super.getData(options);
+      data.alternitySkills = Object.entries(ALTERNITY_SKILLS).map(([id, label]) => {
+        // Starfinder validates system.csk keys against its own skill list.
+        const native = id in CONFIG.SFRPG.skills;
+        return {
+          label,
+          path: native ? `system.csk.${id}` : `flags.${MODULE_ID}.classSkills.${id}`,
+          selected: native ? data.itemData.csk[id] : data.item.flags[MODULE_ID]?.classSkills?.[id]
+        };
+      });
+      return data;
     }
   }
 

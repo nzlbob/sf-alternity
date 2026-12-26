@@ -95,7 +95,6 @@ export function alternityCalculateStarshipTargetLock(fact) {
             addScore(data.quadrants.aft.targetLock, "SFRPG.StarshipSheet.Modifiers.PilotSkillBonus", pilotingRanks);
         }
 
-        console.log("Starship Target Lock Calculation Complete", fact);
 /*
         if (defensiveCountermeasureItem) {
             const defensiveCountermeasureData = defensiveCountermeasureItem.system;

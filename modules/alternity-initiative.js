@@ -1,4 +1,5 @@
-import { MODULE_ID, SETTING_KEYS } from "./alternity-constants.js";
+import { FLAG_KEYS, isAlternitySkillActor, MODULE_ID, SETTING_KEYS } from "./alternity-constants.js";
+import { calculateActorActionCount } from "./alternity-skill-points.js";
 import { getStepDieFormula, INITIATIVE_PART } from "./alternity-step-rolls.js";
 
 const STEP_VALUE = "sfa-step";
@@ -10,6 +11,39 @@ function isStepModifier(modifier) {
 
 function overlayEnabled() {
   return game.settings.get(MODULE_ID, SETTING_KEYS.enableOverlay) === true;
+}
+
+export function renderAlternityCombatActions(_app, html, { combat } = {}) {
+  for (const marks of html.querySelectorAll(".sfa-combat-actions")) marks.remove();
+  if (!overlayEnabled() || combat?.getCombatType?.() !== "normal") return;
+
+  for (const row of html.querySelectorAll(".combatant[data-combatant-id]")) {
+    const combatant = combat.combatants.get(row.dataset.combatantId);
+    const actor = combatant?.actor;
+    if (!isAlternitySkillActor(actor)) continue;
+
+    const initiativeBox = row.querySelector(".token-initiative");
+    if (!initiativeBox) continue;
+
+    const actions = actor.getFlag(MODULE_ID, `${FLAG_KEYS.actions}.value`) ?? calculateActorActionCount(actor);
+    if (!Number.isInteger(actions) || actions <= 0) continue;
+
+    const { initiative } = combatant;
+    let limit = 4;
+    if (Number.isFinite(initiative)) {
+      if (initiative < 15) limit = 1;
+      else if (initiative < 25) limit = 2;
+      else if (initiative < 30) limit = 3;
+    }
+
+    const count = Math.min(actions, limit);
+    const marks = html.ownerDocument.createElement("span");
+    marks.className = "sfa-combat-actions";
+    marks.textContent = "I".repeat(count);
+    marks.setAttribute("role", "img");
+    marks.setAttribute("aria-label", game.i18n.format("SFA.ActorActions.Count", { count }));
+    initiativeBox.prepend(marks);
+  }
 }
 
 export function installAlternityInitiative() {

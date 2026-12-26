@@ -12,7 +12,9 @@ import {
   MODULE_ID,
   SETTING_KEYS,
   ALTERNITY_SKILLS,
-  SF_ALTERNITY_SKILL_RULES_UUIDS
+  SF_ALTERNITY_SKILL_RULES_UUIDS,
+  ALTERNITY_DAMAGE_TYPES,
+  SF_A_statusEffects,
 } from "./alternity-constants.js";
 import {
   applyAlternityLongRestRecovery,
@@ -33,7 +35,10 @@ import {
 } from "./alternity-skill-points.js";
 import { registerAlternityActorSheets } from "./alternity-actor-sheets.js";
 import { applyAlternityRaceSheetAugment, registerAlternityItemSheets } from "./alternity-item-sheets.js";
+import { registerAlternityArmorProtection } from "./alternity-armor-protection.js";
+import { registerAlternityConditionPatch } from "./alternity-conditions.js";
 import { applyAlternityActorSheetOverlay, applyAlternityStarshipSheetOverlay } from "./alternity-sheet-overlays.js";
+import { registerAlternitySheetDiagnostics } from "./alternity-sheet-diagnostics.js";
 import { registerAlternitySpellcasting } from "./alternity-spellcasting.js";
 import { applyAlternitySpellbookTabs } from "./alternity-spellbook-tabs.js";
 import {
@@ -45,12 +50,13 @@ import {
   createAlternityGlobalAttackRollModifiers,
   registerAlternityStepRollHook
 } from "./alternity-step-rolls.js";
-import { installAlternityInitiative } from "./alternity-initiative.js";
+import { installAlternityInitiative, renderAlternityCombatActions } from "./alternity-initiative.js";
 import { getAlternityLandSpeeds, registerAlternityTokenRuler } from "./alternity-movement.js";
 import calculateStarshipCritThreshold, { alternityCalculateStarshipCritThreshold } from "./rules/calculate-alt-starship-ct.js";
 import { installStarshipCriticalStatusPatch } from "./rules/calculate-alt-starship-critical-status.js";
 import calculateStarshipTargetLock, { alternityCalculateStarshipTargetLock } from "./rules/calculate-alt-starship-targetlock.js";
 import calculateStarshipArmorClass, { alternityCalculateStarshipArmorClass } from "./rules/calculate-alt-starship-ac.js";
+import calculateAlternityResolve from "./rules/calculate-alt-resolve.js";
 import {
   alternityCalculateBaseSkills,
   alternityIgnoreSkillArmorCheckPenalty,
@@ -85,7 +91,9 @@ Hooks.once("init", () => {
 
 
 
+
   // Register module settings
+  registerAlternitySheetDiagnostics();
   game.settings.register(MODULE_ID, SETTING_KEYS.enableOverlay, {
     name: "SFA.Settings.EnableOverlay.Name",
     hint: "SFA.Settings.EnableOverlay.Hint",
@@ -96,6 +104,15 @@ Hooks.once("init", () => {
     onChange: () => {
       void synchronizeStarshipActionsSource();
     }
+  });
+
+  game.settings.register(MODULE_ID, SETTING_KEYS.armorDamageReduction, {
+    name: "SFA.Settings.ArmorDamageReduction.Name",
+    hint: "SFA.Settings.ArmorDamageReduction.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
   });
 
   game.settings.register(MODULE_ID, SETTING_KEYS.autoAddUnarmedStrike, {
@@ -195,6 +212,7 @@ Hooks.once("init", () => {
   registerAlternitySkillPointSettings();
   registerAlternityActorSheets();
   registerAlternityItemSheets();
+  registerAlternityArmorProtection();
   registerAlternitySkillRollPatch();
   registerAlternityItemRollPatch();
   registerAlternityStepRollHook();
@@ -249,16 +267,23 @@ Hooks.once("init", () => {
 
   };
 
-
+  CONFIG.statusEffects = SF_A_statusEffects;
+CONFIG.SFRPG.conditionsCausingFlatFooted = [];
 
 });
 
 Hooks.once("setup", () => {
   console.log("Alternity-SFRPG | setup");
+  registerAlternityConditionPatch();
+  if (isAlternityEnabled()) {
+    const dodge = SF_A_statusEffects.find(status => status.id === "cowering");
+
+  }
   registerAlternityTokenRuler(isAlternityEnabled);
   installStarshipCritThresholdPatch({ logMissing: false });
   installStarshipCriticalStatusPatch({ logMissing: false });
   installAlternitySkillCalculationPatches();
+  installAlternityResolvePatch();
   installAlternityInitiative();
 
 
@@ -271,10 +296,11 @@ Hooks.once("setup", () => {
   CONFIG.SFRPG.CHARACTER_EXP_LEVELS = foundry.utils.deepClone(ALTERNITY_CHARACTER_EXP_LEVELS);
   CONFIG.SFRPG.starshipSystemStatus = foundry.utils.deepClone(ALTERNITY_STARSHIP_SYSTEM_STATUS);
   CONFIG.SFRPG.CR_EXP_LEVELS = foundry.utils.deepClone(ALTERNITY_CR_EXP_LEVELS);
+
   CONFIG.SFRPG.skillCompendium = foundry.utils.deepClone(SF_ALTERNITY_SKILL_RULES_UUIDS);
   CONFIG.SFRPG.CRTable["3"].totalXP = 0
 
-
+  CONFIG.SFRPG.damageTypeToAcronym = foundry.utils.deepClone(ALTERNITY_DAMAGE_TYPES);
   
 
  // CONFIG.SFRPG.starshipManeuverabilityMap = foundry.utils.deepClone(ALTERNITY_STARSHIP_MANEUVERABILITY_MAP);
@@ -295,7 +321,7 @@ Hooks.once("ready", async () => {
   CONFIG.SFRPG.starshipSystemStatus = foundry.utils.deepClone(ALTERNITY_STARSHIP_SYSTEM_STATUS);
   CONFIG.SFRPG.starshipManeuverabilityMap = foundry.utils.deepClone(ALTERNITY_STARSHIP_MANEUVERABILITY_MAP);
 //  CONFIG.SFRPG.globalAttackRollModifiers = foundry.utils.deepClone(CONFIG.SFRPG.globalAttackRollModifiers ?? []);
-
+  CONFIG.SFRPG.damageTypeToAcronym = foundry.utils.deepClone(ALTERNITY_DAMAGE_TYPES);
   CONFIG.SFRPG.globalAttackRollModifiers = foundry.utils.deepClone(createAlternityGlobalAttackRollModifiers());
 
 
@@ -361,7 +387,7 @@ Hooks.on("createActor", (actor, options) => {
     });
 });
 
-Hooks.on("updateActor", (actor, update, options) => {
+Hooks.on("updateActor", (actor, _update, options, userId) => {
   const enabled = isAlternityEnabled();
   if (!enabled || options?.[MODULE_ID]?.skipAlternityRefresh) return;
   if (actor.type !== "character" && actor.type !== "npc2") return;
@@ -376,22 +402,31 @@ Hooks.on("updateActor", (actor, update, options) => {
       await refreshActorSpellPowerPools(actor);
     });
 
-const speed = foundry.utils.duplicate(actor.system.attributes.speed);
-const basespeed = Math.floor(((actor.system.abilities.dex.value + actor.system.abilities.str.value)*0.5+4)/2)*5;
-const { walkSpeed: walkspeed } = getAlternityLandSpeeds(basespeed);
+  if (userId !== game.user.id) return;
 
-speed.land.base = basespeed;
-speed.swimming.base  = walkspeed; // walk
-speed.flying.base = Math.floor(basespeed * 2);
-speed.burrowing.base = (Math.floor((walkspeed - 5) * 0.1) + 1) * 5; // Easy swim
-speed.climbing.base  = walkspeed; // walk
-
-actor.update({"system.attributes.speed": speed});
-
+  const { dex, str } = actor.system.abilities;
+  const landSpeed = Math.floor(((dex.value + str.value) * 0.5 + 4) / 2) * 5;
+  const { walkSpeed, easySwimSpeed } = getAlternityLandSpeeds(landSpeed);
+  const baseSpeeds = {
+    land: landSpeed,
+    swimming: walkSpeed,
+    flying: landSpeed * 2,
+    burrowing: easySwimSpeed,
+    climbing: walkSpeed
+  };
+  const storedSpeed = actor.system.toObject().attributes.speed;
+  const updates = {};
+  for (const [mode, base] of Object.entries(baseSpeeds)) {
+    if (storedSpeed[mode]?.base !== base) updates[`system.attributes.speed.${mode}.base`] = base;
+  }
+  if (Object.keys(updates).length === 0) return;
+  void actor.update(updates, {
+    [MODULE_ID]: { skipAlternityRefresh: true }
+  }).catch(error => console.error("Alternity-SFRPG | Failed to update base movement speeds.", actor.uuid, error));
 });
 
-Hooks.on("createItem", (item, options) => {
-  if (!isAlternityEnabled() || options?.[MODULE_ID]?.skipAlternityRefresh) return;
+Hooks.on("createItem", (item, options, userId) => {
+  if (userId !== game.user.id || !isAlternityEnabled() || options?.[MODULE_ID]?.skipAlternityRefresh) return;
 
   void initializeAlternityItemFlags(item);
   if (item.actor?.type === "character" || item.actor?.type === "npc2") {
@@ -419,8 +454,8 @@ Hooks.on("preCreateItem", (item) => {
   }
 });
 
-Hooks.on("updateItem", (item, update, options) => {
-  if (!isAlternityEnabled() || options?.[MODULE_ID]?.skipAlternityRefresh) return;
+Hooks.on("updateItem", (item, update, options, userId) => {
+  if (userId !== game.user.id || !isAlternityEnabled() || options?.[MODULE_ID]?.skipAlternityRefresh) return;
   if (item.actor?.type === "character" || item.actor?.type === "npc2") {
     void refreshActorSkillPointTotals(item.actor, { force: item.actor?.type === "npc2" });
   }
@@ -447,8 +482,8 @@ Hooks.on("updateItem", (item, update, options) => {
 
 });
 
-Hooks.on("deleteItem", (item, options) => {
-  if (!isAlternityEnabled() || options?.[MODULE_ID]?.skipAlternityRefresh) return;
+Hooks.on("deleteItem", (item, options, userId) => {
+  if (userId !== game.user.id || !isAlternityEnabled() || options?.[MODULE_ID]?.skipAlternityRefresh) return;
   if (item.actor?.type === "character" || item.actor?.type === "npc2") {
     void refreshActorSkillPointTotals(item.actor, { force: true });
   }
@@ -477,9 +512,19 @@ Hooks.on("renderActorSheet", (app, html) => {
   void applyAlternitySpellbookTabs(app, html);
 });
 
+Hooks.on("renderCombatTracker", renderAlternityCombatActions);
+
 Hooks.on("renderCompendiumDirectory", (_app, html) => {
   hideCoreSfrpgCompendiumSidebarEntries(html);
 });
+
+Hooks.on("renderChatMessageHTML", (message, html) => {
+ // appendResourceButton(message, html);
+});
+
+function appendResourceButton(message, root) {
+  console.log("Appending resource button for message:", message); 
+}
 
 Hooks.on("updateSetting", (setting) => {
   if (setting?.key !== "sfrpg.starshipActionsSource") return;
@@ -709,6 +754,22 @@ async function loadAlternityUnarmedAttackSource() {
 function getSkillRankLimitOffset() {
   const rawOffset = Number(game.settings.get(MODULE_ID, SETTING_KEYS.skillRankLimitOffset) ?? 0);
   return Number.isFinite(rawOffset) ? Math.trunc(rawOffset) : 0;
+}
+
+function installAlternityResolvePatch() {
+  const closure = game.sfrpg?.engine?.closures?.get?.("calculateResolve");
+  const original = closure?.fn;
+  if (typeof original !== "function") {
+    console.warn("Alternity-SFRPG | Unable to locate the SFRPG Resolve calculation closure.");
+    return;
+  }
+  if (original[MODULE_ID]) return;
+
+  closure.fn = function alternityResolve(fact, context) {
+    const calculate = isAlternityEnabled() ? calculateAlternityResolve : original;
+    return calculate.call(this, fact, context);
+  };
+  closure.fn[MODULE_ID] = true;
 }
 
 function installAlternitySkillCalculationPatches() {
@@ -965,13 +1026,13 @@ function skillRankMapsEqual(a, b) {
   if (aKeys.length !== bKeys.length) return false;
 
   for (const key of aKeys) {
-    if (Number(a[key] ?? 0) !== Number(b[key] ?? 0)) return false;
+    if (!Object.hasOwn(b, key) || Number(a[key]) !== Number(b[key])) return false;
   }
 
   return true;
 }
 
-async function backupActorSkillRanks(actor, { force = false } = {}) {
+export async function backupActorSkillRanks(actor, { force = false } = {}) {
   if (!actor || actor.type !== "character") return;
   if (!force && canPersistSkillRankBackups !== true) return;
 
@@ -982,7 +1043,15 @@ async function backupActorSkillRanks(actor, { force = false } = {}) {
     return;
   }
 
-  await actor.setFlag(MODULE_ID, SKILL_RANK_BACKUP_FLAG, snapshot);
+  // Foundry merges flag objects, so omitted ranks need explicit deletion.
+  for (const key of Object.keys(existing?.ranks ?? {})) {
+    if (!Object.hasOwn(snapshot.ranks, key)) snapshot.ranks[`-=${key}`] = null;
+  }
+
+  await actor.update({ [`flags.${MODULE_ID}.${SKILL_RANK_BACKUP_FLAG}`]: snapshot }, {
+    render: false,
+    [MODULE_ID]: { skipAlternityRefresh: true }
+  });
 }
 
 async function backupAllActorSkillRanks() {

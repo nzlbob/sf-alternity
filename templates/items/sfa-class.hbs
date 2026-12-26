@@ -119,13 +119,13 @@
 
                             {{!-- Class Skills --}}
                             <div class="bubble">
-                                <h3 class="bubble-header">{{localize "SFRPG.ClassSkills"}}</h3>
+                                <h3 class="bubble-header" data-tooltip="{{localize "SFRPG.ClassSkills.tooltip"}}">{{localize "SFRPG.ClassSkills.title"}}</h3>
 
                                 <div class="form-group stacked weapon-properties bubble-info">
-                                    {{#each (sfrpg "skills") as |name val|}}
+                                    {{#each alternitySkills as |skill|}}
                                     <label class="checkbox">
-                                        <input type="checkbox" name="system.csk.{{val}}" {{checked (lookup
-                                            ../itemData.csk val)}} /> {{ name }}
+                                        <input type="checkbox" name="{{skill.path}}" {{checked skill.selected}} />
+                                        {{localize skill.label}}
                                     </label>
                                     {{/each}}
                                 </div>
@@ -133,7 +133,7 @@
 
                             {{!-- Weapon Proficiencies --}}
                             <div class="bubble">
-                                <h3 class="bubble-header">{{localize "SFRPG.ClassWeaponProf"}}</h3>
+                                <h3 class="bubble-header" data-tooltip="{{localize "SFRPG.ClassSkills.weapontooltip"}}">{{localize "SFRPG.ClassWeaponProf"}}</h3>
 
                                 <div class="form-group stacked weapon-properties bubble-info">
                                     {{#each (sfrpg "weaponProficiencies") as |name val|}}

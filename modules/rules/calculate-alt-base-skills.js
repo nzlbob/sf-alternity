@@ -1,8 +1,11 @@
+import { MODULE_ID } from "../alternity-constants.js";
+
 const UNSKILLED_MODIFIER = "-1";
 
 function getClassSkills(fact) {
     const classSkills = (fact.classes ?? []).reduce((skills, cls) => {
-        for (const [skillId, isClassSkill] of Object.entries(cls.system?.csk ?? {})) {
+        const selections = { ...cls.system?.csk, ...cls.flags?.[MODULE_ID]?.classSkills };
+        for (const [skillId, isClassSkill] of Object.entries(selections)) {
             if (isClassSkill) skills.add(skillId);
         }
         return skills;

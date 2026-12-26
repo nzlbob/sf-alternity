@@ -1,5 +1,5 @@
 import { FLAG_KEYS, MODULE_ID, getActorSkillPointFlagData, getActorXpFlagData } from "./alternity-constants.js";
-import { refreshActorExperience, refreshActorSkillPointTotals } from "./alternity-skill-points.js";
+import { calculateActorActionCount, refreshActorExperience, refreshActorSkillPointTotals } from "./alternity-skill-points.js";
 import { getAlternityLandSpeeds } from "./alternity-movement.js";
 
 export function applyAlternityActorSheetOverlay(app, html) {
@@ -10,6 +10,7 @@ export function applyAlternityActorSheetOverlay(app, html) {
   if (!root) return;
 
   if (actor.type === "character") {
+    replaceCombatManeuverDisplay(root, actor);
     const skillPointData = getActorSkillPointFlagData(actor);
     const xpData = getActorXpFlagData(actor);
     replaceSkillRankSummary(root, actor, skillPointData);
@@ -19,12 +20,46 @@ export function applyAlternityActorSheetOverlay(app, html) {
   }
 
   if (actor.type === "npc2") {
+    displayNpc2Actions(root, actor);
     const skillPointData = getActorSkillPointFlagData(actor);
     injectNpc2SkillPointSummary(app, root, actor, skillPointData);
   }
 
   replaceSpeedTooltip(root, actor);
   relabelProfessionSkills(root, actor);
+}
+
+function replaceCombatManeuverDisplay(root, actor) {
+  const field = root.querySelector(".attribute.cmd");
+  const label = field?.querySelector(".attribute-name");
+  const value = field?.querySelector(".attribute-value > span");
+  if (!label || !value) return;
+
+  const actions = calculateActorActionCount(actor);
+  if (actions === null) return;
+
+  label.textContent = game.i18n.localize("SFA.ActorActions.Label");
+  value.textContent = String(actions);
+  delete field.dataset.tooltip;
+}
+
+function displayNpc2Actions(root, actor) {
+  const field = root.querySelector(".attribute.initiative");
+  if (!field) return;
+
+  const actions = calculateActorActionCount(actor);
+  let display = field.querySelector(".sfa-npc2-actions");
+  if (actions === null) {
+    display?.remove();
+    return;
+  }
+
+  if (!display) {
+    display = field.ownerDocument.createElement("small");
+    display.className = "sfa-npc2-actions";
+    field.append(display);
+  }
+  display.textContent = game.i18n.format("SFA.ActorActions.Count", { count: actions });
 }
 
 export function applyAlternityStarshipSheetOverlay(app, html) {

@@ -3,6 +3,20 @@
   font-family: serpentine ;
   src: url(../fonts/Serpentine-Medium.otf);
 }
+
+.sfrpg.sheet.item .sfa-armor-protection .notes {
+  margin: 0.5rem 1rem;
+}
+
+.sfrpg.sheet.item .sfa-armor-protection-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
+}
+
+.sfrpg.sheet.item .sfa-armor-protection-fields .form-group {
+  min-width: 0;
+}
 @font-face {
   font-family: serpentine-bold ;
   src: url(../fonts/Serpentine-Bold.otf);
@@ -424,4 +438,11 @@ body.game .app .editor-content table.StarshipData tfoot .links a{
   color: #FFFFFF;
   padding: 2px 8px;
   border-radius: 5px;
+}
+.combat-sidebar .token-initiative .sfa-combat-actions {
+  flex: none;
+  font-size: 0.65rem;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  line-height: 1;
 }

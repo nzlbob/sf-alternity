@@ -35,10 +35,23 @@ export function registerAlternityStepRollHook() {
 }
 
 function applyAlternityStepFormula(rollData) {
-  if (!stepRollTags.has(rollData?.data?.tags)) return;
+  const formula = rollData?.formula;
+  if (typeof formula !== "string") return;
+  const suffix = /(?:^|\s+)s([+-]?\d+)\s*$/i.exec(formula);
+  if (!suffix && !stepRollTags.has(rollData.data?.tags)) return;
   if (game.system?.id !== "sfrpg") return;
   if (game.settings.get(MODULE_ID, SETTING_KEYS.enableOverlay) !== true) return;
-  rollData.formula = transformAlternityRollFormula(rollData.formula);
+
+  // Explicit steps leave the base formula's flat modifiers intact.
+  if (suffix) {
+    const base = formula.slice(0, suffix.index).trimEnd();
+    const die = getStepDieFormula(Number(suffix[1]));
+    if (!base) rollData.formula = die;
+    else if (die === "0") rollData.formula = base;
+    else rollData.formula = die.startsWith("-") ? `${base} - ${die.slice(1)}` : `${base} + ${die}`;
+    return;
+  }
+  rollData.formula = transformAlternityRollFormula(formula);
 }
 
 export function transformAlternityRollFormula(formula) {

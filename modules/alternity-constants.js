@@ -27,6 +27,8 @@ export const STEP_DICE = {
 
 export const SETTING_KEYS = {
   enableOverlay: "enableAlternity",
+  sheetDiagnostics: "sheetDiagnostics",
+  armorDamageReduction: "enableArmorDamageReduction",
   autoAddUnarmedStrike: "autoAddUnarmedStrike",
   hideCoreCompendiums: "hideCoreSfrpgCompendiums",
   abilityConversion: "abilityConversion",
@@ -47,11 +49,259 @@ export const SETTING_KEYS = {
 
 };
 
+export const ALTERNITY_CONDITION_OVERRIDES = new Map([
+  ["prone", "Compendium.sf-alternity.sfa_items.Item.XeRGqHVtcZ7vsgJ0"],
+  ["dead", "Compendium.sf-alternity.sfa_items.Item.nEJIWMKbPjqKuelo"],
+  ["dying", "Compendium.sf-alternity.sfa_items.Item.4MxAK5uS0zMNWhUK"],
+  ["shaken", "Compendium.sf-alternity.sfa_items.Item.nywSVEeDvp1bk7L3"],
+  // Dodge conditions
+  ["cowering", "Compendium.sf-alternity.sfa_items.Item.dedyugYXPmpkn73V"],
+  ["dazed", "Compendium.sf-alternity.sfa_items.Item.64watLD5FUCtR3jF"],
+  ["dazzled", "Compendium.sf-alternity.sfa_items.Item.agAC8g2ULd2E0RuV"],
+  ["deafened", "Compendium.sf-alternity.sfa_items.Item.bmwHthXy3D05eV2J"],
+  //cover conditions
+  ["frightened", "Compendium.sf-alternity.sfa_items.Item.qQtlTECbdW6lS4h2"],
+  ["grappled", "Compendium.sf-alternity.sfa_items.Item.FO9NDCdBlh4dcz29"],
+  ["helpless", "Compendium.sf-alternity.sfa_items.Item.6ZUl0cLuGXISWhqF"]
+
+
+]);
+
+export const SF_A_statusEffects = [
+    {
+        id: "asleep",
+        name: "SFRPG.ConditionsAsleep",
+        img: "systems/sfrpg/icons/conditions/asleep.webp",
+        compendiumKey: "3iTdt2NRgIyrychR"
+    },
+    {
+        id: "bleeding",
+        name: "SFRPG.ConditionsBleeding",
+        img: "systems/sfrpg/icons/conditions/bleeding.webp",
+        compendiumKey: "v9RNVTqyTyaPchvd"
+    },
+    {
+        id: "blinded",
+        name: "SFRPG.ConditionsBlinded",
+        img: "systems/sfrpg/icons/conditions/blinded.webp",
+        compendiumKey: "tOpF6qjnlnKc10t7"
+    },
+    {
+        id: "broken",
+        name: "SFRPG.ConditionsBroken",
+        img: "systems/sfrpg/icons/conditions/broken.webp",
+        hud: false
+    },
+    {
+        id: "burning",
+        name: "SFRPG.ConditionsBurning",
+        img: "systems/sfrpg/icons/conditions/burning.webp",
+        compendiumKey: "8LdyXZl9PeXXFE8O"
+    },
+    {
+        id: "confused",
+        name: "SFRPG.ConditionsConfused",
+        img: "systems/sfrpg/icons/conditions/confused.webp",
+        compendiumKey: "8rIj0ewW4bL8Uph5"
+    },
+    {
+      // Dodge I condition
+        id: "cowering",
+        name: "SFRPG.ConditionsDodge_01",
+        img: "modules/sf-alternity/images/icons/conditions/dodge_01.webp",
+        compendiumKey: "4WXJOFZ4s7TJUW6D"
+    },
+    {
+       // Dodge II condition
+        id: "dazed",
+        name: "SFRPG.ConditionsDodge_02",
+        img: "modules/sf-alternity/images/icons/conditions/dodge_02.webp",
+        compendiumKey: "2XWEujYSyryB4oHm"
+    },
+     // Dodge III condition
+    {
+        id: "dazzled",
+        name: "SFRPG.ConditionsDodge_03",
+        img: "modules/sf-alternity/images/icons/conditions/dodge_03.webp",
+        compendiumKey: "YjE6UGzwOTfO9p4g"
+    },
+    {
+        id: "dead",
+        name: "SFRPG.ConditionsDead",
+        img: "modules/sf-alternity/images/icons/conditions/dead_02.webp",
+        compendiumKey: "nEJIWMKbPjqKuelo"
+    },
+     // Dodge Failure condition
+    {
+        id: "deafened",
+        name: "SFRPG.ConditionsDodge_04",
+        img: "modules/sf-alternity/images/icons/conditions/dodge_04.webp",
+        compendiumKey: "D8JvCEmOiWKe2UDx"
+    },
+    {
+        id: "dying",
+        name: "SFRPG.ConditionsDying",
+        img: "modules/sf-alternity/images/icons/conditions/dying_02.webp",
+        compendiumKey: "4MxAK5uS0zMNWhUK"
+    },
+    {
+        id: "encumbered",
+        name: "SFRPG.ConditionsEncumbered",
+        img: "systems/sfrpg/icons/conditions/encumbered.webp",
+        compendiumKey: "OwZA6flUQPH0jPA0"
+    },
+    {
+        id: "entangled",
+        name: "SFRPG.ConditionsEntangled",
+        img: "systems/sfrpg/icons/conditions/entangled.webp",
+        compendiumKey: "nFBcsp5FS1Wi46Fc"
+    },
+    {
+        id: "exhausted",
+        name: "SFRPG.ConditionsExhausted",
+        img: "systems/sfrpg/icons/conditions/exhausted.webp",
+        compendiumKey: "33ynSbmexuxC3cAQ"
+    },
+
+    {
+        id: "fascinated",
+        name: "SFRPG.ConditionsFascinated",
+        img: "systems/sfrpg/icons/conditions/fascinated.webp",
+        compendiumKey: "7PPRS6krnvaTHbxh"
+    },
+    {
+        id: "fatigued",
+        name: "SFRPG.ConditionsFatigued",
+        img: "systems/sfrpg/icons/conditions/fatigued.webp",
+        compendiumKey: "JGFn4MrDZ6X5vrzU"
+    },
+    {
+        id: "flat-footed",
+        name: "SFRPG.ConditionsFlatFooted",
+        img: "systems/sfrpg/icons/conditions/flatfooted.webp",
+        compendiumKey: "MZ8OoH1GE9qDMyCD"
+    },
+    //Cover I
+    {
+        id: "frightened",
+        name: "SFRPG.ConditionsCover_01",
+        img: "modules/sf-alternity/images/icons/conditions/cover_01.webp",
+        compendiumKey: "DtwiUWi8dpzkq4tM"
+    },
+    //Cover II
+    {
+        id: "grappled",
+        name: "SFRPG.ConditionsCover_02",
+        img: "modules/sf-alternity/images/icons/conditions/cover_02.webp",
+        compendiumKey: "4AkWDHGM6gHDepHN"
+    },
+    //Cover III
+    {
+        id: "helpless",
+        name: "SFRPG.ConditionsCover_03",
+        img: "modules/sf-alternity/images/icons/conditions/cover_03.webp",
+        compendiumKey: "RxvbSB9ZgSCBu2jw"
+    },
+
+    {
+        id: "invisible",
+        name: "SFRPG.ConditionsInvisible",
+        img: "systems/sfrpg/icons/conditions/invisible.webp",
+        compendiumKey: "ZANamqgukV0AyXBb"
+    },
+    {
+        id: "nauseated",
+        name: "SFRPG.ConditionsNauseated",
+        img: "systems/sfrpg/icons/conditions/nauseated.webp",
+        compendiumKey: "LoRydw1D4bqlbkA2"
+    },
+    {
+        id: "off-kilter",
+        name: "SFRPG.ConditionsOffKilter",
+        img: "systems/sfrpg/icons/conditions/offkilter.webp",
+        compendiumKey: "QnGpBSHSTiszjPSb"
+    },
+    {
+        id: "off-target",
+        name: "SFRPG.ConditionsOffTarget",
+        img: "systems/sfrpg/icons/conditions/offtarget.webp",
+        compendiumKey: "yUtkoIshf4dPruNd"
+    },
+    {
+        id: "overburdened",
+        name: "SFRPG.ConditionsOverburdened",
+        img: "systems/sfrpg/icons/conditions/overburdened.webp",
+        compendiumKey: "11k3ObUIXEYFGrg9"
+    },
+    {
+        id: "panicked",
+        name: "SFRPG.ConditionsPanicked",
+        img: "systems/sfrpg/icons/conditions/panicked.webp",
+        compendiumKey: "BVdjvpucmvQU4cc1"
+    },
+    {
+        id: "paralyzed",
+        name: "SFRPG.ConditionsParalyzed",
+        img: "systems/sfrpg/icons/conditions/paralyzed.webp",
+        compendiumKey: "NV4qXRDgb7zTNkW2"
+    },
+    {
+        id: "pinned",
+        name: "SFRPG.ConditionsPinned",
+        img: "systems/sfrpg/icons/conditions/pinned.webp",
+        compendiumKey: "XgK4EdO5D3Fj3iWz"
+    },
+    {
+      
+        id: "prone",
+        name: "SFRPG.ConditionsProne",
+        img: "modules/sf-alternity/images/icons/conditions/prone_02.webp",
+        compendiumKey: "XeRGqHVtcZ7vsgJ0"
+    },
+    {
+        id: "shaken",
+        name: "SFRPG.ConditionsShaken",
+        img: "modules/sf-alternity/images/icons/conditions/dying_01.webp",
+        compendiumKey: "nywSVEeDvp1bk7L3"
+    },
+    {
+        id: "sickened",
+        name: "SFRPG.ConditionsSickened",
+        img: "systems/sfrpg/icons/conditions/sickened.webp",
+        compendiumKey: "ZacF0l6IwqBwToTJ"
+    },
+    {
+        id: "stable",
+        name: "SFRPG.ConditionsStable",
+        img: "systems/sfrpg/icons/conditions/stable.webp",
+        compendiumKey: "H51jmhxF9XuwDOE7"
+    },
+    {
+        id: "staggered",
+        name: "SFRPG.ConditionsStaggered",
+        img: "systems/sfrpg/icons/conditions/staggered.webp",
+        compendiumKey: "aAQ6SW6iK0EVq8Ce"
+    },
+    {
+        id: "stunned",
+        name: "SFRPG.ConditionsStunned",
+        img: "systems/sfrpg/icons/conditions/stunned.webp",
+        compendiumKey: "CvsDp0GvojxiF2jz"
+    },
+    {
+        id: "unconscious",
+        name: "SFRPG.ConditionsUnconscious",
+        img: "systems/sfrpg/icons/conditions/unconscious.webp",
+        compendiumKey: "lf8pbezocjYIvR9y"
+    }
+];
+
 export const FLAG_KEYS = {
   overlay: "overlay",
   skills: "skills",
   xp: "xp",
   skillPoints: "skillPoints",
+  actions: "actions",
   skillPointCost: "skillPointCost",
   archetypes: "archetypes",
   species: "species",
@@ -305,6 +555,17 @@ export const ALTERNITY_SKILLS = {
  // "pro976": "SFA.Skills.pro976",
   "pro977": "SFA.Skills.pro977",
   "pro978": "SFA.Skills.pro978"
+};
+
+export const ALTERNITY_DAMAGE_TYPES = {
+    "acid": "Mass / Gravity",
+    "cold": "Snow",
+    "electricity": "Electrical",
+    "fire": "Fire",
+    "sonic": "Stunning",
+    "bludgeoning": "Bludgeoning",
+    "piercing": "Piercing",
+    "slashing": "Slashing"
 };
 
 

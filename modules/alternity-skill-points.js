@@ -250,16 +250,33 @@ export async function refreshAllActorSpellPowerPools() {
   }
 }
 
+export function calculateActorActionCount(actor) {
+  const { con, wis } = actor.system?.abilities ?? {};
+  if (!Number.isFinite(con?.mod) || !Number.isFinite(wis?.mod)) return null;
+  const ExtractionFeats = actor.items.filter(i => i.type === "feat" && i.name.includes("Extra Action")).length;
+//  console.log(`Actor ${actor.name} has ${ExtractionFeats} Extra Action feats.`);
+  const actions = Math.min(4, Math.max(1, Math.floor((14+con.mod + wis.mod ) / 8 )) + ExtractionFeats);
+//  console.log(`Actor ${actor.name} has ${actions} total actions.`);
+  return actions;
+}
+
 export async function refreshActorSkillPointTotals(actor, {force = false} = {}) {
   if (!isAlternitySkillActor(actor)) return;
 
   const totals = calculateActorSkillPointTotals(actor);
   const existing = getActorSkillPointFlagData(actor);
   const skillFlags = getActorSkillFlags(actor);
+  const actions = calculateActorActionCount(actor);
+  const actionFlag = `${FLAG_KEYS.actions}.value`;
+  const actionsChanged = actions !== null && actor.getFlag(MODULE_ID, actionFlag) !== actions;
 
-  if (!force && !hasDiff(existing, totals) && !hasDiff(actor.getFlag(MODULE_ID, FLAG_KEYS.skills) ?? {}, skillFlags)) return;
+  if (actions === null) {
+    console.warn("Alternity-SFRPG | Cannot calculate actions without numeric CON and WIL modifiers.", actor.uuid);
+  }
+  if (!force && !actionsChanged && !hasDiff(existing, totals) && !hasDiff(actor.getFlag(MODULE_ID, FLAG_KEYS.skills) ?? {}, skillFlags)) return;
 
   await actor.update({
+    ...(actionsChanged ? { [`flags.${MODULE_ID}.${actionFlag}`]: actions } : {}),
     [`flags.${MODULE_ID}.${FLAG_KEYS.skills}`]: skillFlags,
     [`flags.${MODULE_ID}.${FLAG_KEYS.skillPoints}`]: totals,
     [`flags.${MODULE_ID}.${FLAG_KEYS.overlay}.enabled`]: true,
@@ -929,7 +946,7 @@ function calculateRankCost(ranks, costData, options = {}) {
 }
 
 function hasClassSkillDiscount(skill) {
-  return skill?.hover === "Class Skill";
+  return Number(skill?.value) === 3;
 }
 
 function calculateSpellPointCost(level, baseCost) {
